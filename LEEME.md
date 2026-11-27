@@ -29,7 +29,12 @@ El visor del PIC18F45K22 se retiró del sitio (las prácticas usan el PIC18F46K8
 ## Plataformas publicadas
 - `pic18f46k80/` — chip PIC18F46K80 (PDIP-40).
 - `esp32_devkitc_v4/` — placa ESP32-DevKitC V4 de Espressif.
+- `stm32f407g_disc1/` — placa STM32F407G-DISC1 (MB997D), cabezales P1 y P2.
 
 ## Marcador de cada plataforma
-`python3 herramientas/generar_marcador.py <URL>/<carpeta>/ <carpeta>/marcador --chip=<NOMBRE> --slug=<carpeta> --tipo=<dip40|devkitc_v4>`
+`python3 herramientas/generar_marcador.py <URL>/<carpeta>/ <carpeta>/marcador --chip=<NOMBRE> --slug=<carpeta> --tipo=<dip40|devkitc_v4|disc1>`
 genera el PNG/PDF y un JSON con la posición de la figura (lo usa `libro.html`). Después recompile el `.mind`.
+
+## pinout.js compartido
+Cada carpeta lleva una copia idéntica de `js/pinout.js`; al cambiarlo, copie el mismo archivo a todas las plataformas.
+Los materiales de las patas se llaman `LEAD_` + número con tantas cifras como el anclaje (`PIN_01` → 2, `PIN_001` → 3).

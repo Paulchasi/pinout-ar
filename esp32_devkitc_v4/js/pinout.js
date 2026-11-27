@@ -18,11 +18,13 @@ const GROUP_CAT = {
   'Otros': 'other', 'E/S digital': 'gpio', 'ECAN': 'serial', 'MSSP': 'serial',
   'ADC1': 'analog', 'ADC2': 'analog', 'DAC': 'analog', 'Táctil': 'other', 'RTC': 'other', 'Reloj': 'oscillator',
   'JTAG': 'reset_prog', 'UART0': 'serial', 'UART1': 'serial', 'UART2': 'serial', 'SPI': 'serial', 'SD/SDIO': 'serial',
-  'Ethernet': 'serial', 'Reset/Arranque': 'reset_prog', 'Flash interna': 'reserved'
+  'Ethernet': 'serial', 'Reset/Arranque': 'reset_prog', 'Flash interna': 'reserved',
+  'CAN': 'serial', 'I2C': 'serial', 'I2S': 'serial', 'JTAG/SWD': 'reset_prog', 'USB OTG': 'serial',
+  'USART1': 'serial', 'USART2': 'serial', 'USART3': 'serial', 'USART6': 'serial', 'UART4': 'serial', 'UART5': 'serial'
 };
 const FILTER_ORDER = ['Alimentación', 'ADC', 'ADC1', 'ADC2', 'DAC', 'Comparadores/DAC/VREF', 'Táctil', 'EUSART1', 'EUSART2',
-  'UART0', 'UART1', 'UART2', 'MSSP', 'MSSP1', 'MSSP2', 'SPI', 'SD/SDIO', 'ECAN', 'Ethernet', 'CCP/PWM', 'Timers', 'Interrupciones',
-  'Oscilador', 'Reloj', 'RTC', 'ICSP/Reset', 'JTAG', 'Reset/Arranque', 'Flash interna', 'Otros'];
+  'UART0', 'UART1', 'UART2', 'USART1', 'USART2', 'USART3', 'UART4', 'UART5', 'USART6', 'MSSP', 'MSSP1', 'MSSP2', 'SPI', 'I2C', 'I2S', 'SD/SDIO', 'ECAN', 'CAN', 'USB OTG', 'Ethernet', 'CCP/PWM', 'Timers', 'Interrupciones',
+  'Oscilador', 'Reloj', 'RTC', 'ICSP/Reset', 'JTAG', 'JTAG/SWD', 'Reset/Arranque', 'Flash interna', 'Otros'];
 export const filtersOf = data => {
   const present = new Set(data.pins.flatMap(p => p.functions.map(f => normGroup(f.filter_group))));
   return [...FILTER_ORDER.filter(f => present.has(f)), ...[...present].filter(f => !FILTER_ORDER.includes(f) && f !== 'E/S digital')];
@@ -39,7 +41,7 @@ export async function loadData(cfg) {
   const pins = {};
   data.pins.forEach(p => { pins[p.package_pin] = p; });
   const config = {};
-  data.config_options.forEach(c => { if (c.id === 'PBADEN' || Object.values(c.values).some(v => (v.pins || []).length)) config[c.id] = c.unprogrammed_value; });
+  (data.config_options || []).forEach(c => { if (c.id === 'PBADEN' || Object.values(c.values).some(v => (v.pins || []).length)) config[c.id] = c.unprogrammed_value; });
   return { data, anchors: anc.anchors, pins, state: { config, filter: '', practice: '', selected: null } };
 }
 
@@ -59,7 +61,7 @@ export function pinState(pin, st) {
 
 function resetText(pin, cfg) {
   const r = pin.reset_state || {};
-  if (pin.package_pin === 1) return cfg.MCLRE === 1 ? 'MCLR (reset externo activo en bajo); RE3 deshabilitado (MCLRE = 1).' : 'RE3, solo entrada digital (MCLRE = 0).';
+  if (pin.package_pin === 1 && 'MCLRE' in cfg) return cfg.MCLRE === 1 ? 'MCLR (reset externo activo en bajo); RE3 deshabilitado (MCLRE = 1).' : 'RE3, solo entrada digital (MCLRE = 0).';
   if (r.strapping) return `Pin de arranque (strapping): ${r.strapping.toLowerCase()} interno durante el reset; después queda libre como E/S.`;
   if (!r.mode) return '—';
   let mode = r.mode;
@@ -95,20 +97,25 @@ export function fichaHTML(pin, st, data) {
     e.source_current_mA_typ ? `entrega típ. ${e.source_current_mA_typ} mA, absorbe típ. ${e.sink_current_mA_typ} mA` : '',
     e.voltage_domain && !e.max_current_mA && !e.vdd_range_V ? `lógica ${esc(e.voltage_domain)}` : '',
     e.pin_voltage_range ? `tensión en el pin: ${esc(e.pin_voltage_range)}` : '',
+    e.io_structure === 'FT' ? 'tolerante a 5 V en modo digital (FT)' : '',
+    e.io_structure === 'TTa' ? 'NO tolera 5 V: máx. 3,3 V (TTa, va directo al ADC/DAC)' : '',
+    e.iio_recommended_mA ? `recomendado ±${e.iio_recommended_mA} mA por pin${e.iio_relaxed_mA ? ` (±${e.iio_relaxed_mA} mA con niveles relajados)` : ''}` : '',
+    e.iio_max_abs_mA ? `máximo absoluto ${e.iio_max_abs_mA} mA` : '',
+    e.io_structure && e.note ? esc(e.note) : '',
     e.input_only ? 'solo entrada' : '',
     pin.pull_up ? 'pull-up interno disponible' : ''].filter(Boolean).join(' · ') || '—';
   const order = { critical: 0, caution: 1, info: 2 };
   const warns = [...pin.warnings].sort((a, b) => order[a.level] - order[b.level]).map(w =>
     `<li class="w ${w.level}"><span class="lvl">${LEVEL[w.level]}</span> ${esc(w.text_es)}</li>`).join('');
   const prac = pin.practices.length ? pin.practices.map(u =>
-    `<li class="${st.practice === u.id ? 'sel' : ''}"><b>${esc(u.id.toUpperCase())}</b> · ${esc(u.function)} — ${esc(u.note)}</li>`).join('')
+    `<li class="${st.practice === u.id ? 'sel' : ''}"><b>${esc(u.id.toUpperCase())}</b> · ${esc(u.function)}${u.note && u.note !== u.function ? ' — ' + esc(u.note) : ''}${u.source ? ` <small class="src">(${esc(u.source)})</small>` : ''}</li>`).join('')
     : `<li>${Object.keys(data.practices_index || {}).some(k => k !== 'notas') ? 'No se usa en las prácticas.' : 'Uso por práctica pendiente: la guía se está adaptando a este chip.'}</li>`;
   const status = pin.status === 'verified' ? 'Verificado (prueba física y revisión)'
-    : pin.status === 'datasheet_consistent' ? 'Coherente con la hoja de datos y el pack de Microchip; verificación física pendiente'
+    : pin.status === 'datasheet_consistent' ? (data.status_text || 'Coherente con las fuentes oficiales citadas; verificación física pendiente')
     : 'Pendiente de revisión';
   const isBoard = pin.connector && pin.connector.id !== 'PDIP40';
   const title = isBoard ? `${esc(pin.connector.id)}-${pin.connector.position} · «${esc(pin.silkscreen)}» · ${esc(pin.primary_name)}` : `Pin ${pin.package_pin} · ${esc(pin.primary_name)}`;
-  const sub = isBoard ? `<p class="sub">Cabezal ${esc(pin.connector.id)}, posición ${pin.connector.position}${pin.module_pin ? ` · pin ${pin.module_pin} del módulo` : ''}${pin.net ? ` · red ${esc(pin.net)}` : ''}</p>` : '';
+  const sub = isBoard ? `<p class="sub">Cabezal ${esc(pin.connector.id)}, posición ${pin.connector.position}${pin.module_pin ? ` · pin ${pin.module_pin} ${esc(data.device.module_pin_label || 'del módulo')}` : ''}${pin.net ? ` · red ${esc(pin.net)}` : ''}</p>` : '';
   return `<header><h2>${title}</h2>
     <span class="cat" style="--c:${COLORS[pin.color_category]}">${CAT_LABEL[pin.color_category]}</span></header>${sub}
     <section><h3>Funciones</h3><ul class="fns">${fx}</ul></section>
@@ -153,12 +160,13 @@ export function practiceListHTML(ctx) {
   const rows = data.pins.flatMap(p => p.practices.filter(u => u.id === state.practice).map(u => ({ p, u })))
     .sort((a, b) => a.p.package_pin - b.p.package_pin);
   return `<h3>${esc(state.practice.toUpperCase())}: ${esc(data.practices_index[state.practice])}</h3>
-    <ul class="plist">${rows.map(({ p, u }) => `<li><button data-pin="${p.package_pin}">${p.package_pin} · ${esc(p.primary_name)}</button> ${esc(u.function)} — ${esc(u.note)}</li>`).join('')}</ul>`;
+    <ul class="plist">${rows.map(({ p, u }) => `<li><button data-pin="${p.package_pin}">${p.connector && p.connector.id !== 'PDIP40' ? esc(p.connector.id) + '-' + p.connector.position : p.package_pin} · ${esc(p.primary_name)}</button> ${esc(u.function)}${u.note && u.note !== u.function ? ' — ' + esc(u.note) : ''}</li>`).join('')}</ul>`;
 }
 
 // ---------------------------------------------------------------- vista 2D (respaldo)
 export function render2D(svgHost, ctx, onSelect) {
   const { data, state } = ctx;
+  if ((data.connectors || []).some(c => /^header 2x/.test(c.type))) return render2DDual(svgHost, ctx, onSelect);
   const half = data.pins.length / 2, W = 360, H = 640, bx = 120, bw = 120, by = 30, bh = 580, pitch = (bh - 20) / half;
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagrama del ${esc(data.device.name)}, vista superior">
     <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#1c1c1e"/>
@@ -173,6 +181,35 @@ export function render2D(svgHost, ctx, onSelect) {
     s += `<g class="pin2d" data-pin="${n}" tabindex="0" role="button" aria-label="Pin ${n} ${esc(p.primary_name)}" style="cursor:pointer;opacity:${match ? 1 : .35}">
       <rect x="${x}" y="${y - 7}" width="22" height="14" fill="${color}"${sel}/>
       <text x="${left ? x - 4 : x + 26}" y="${y + 4}" font-size="12" text-anchor="${left ? 'end' : 'start'}">${p.connector && p.connector.id !== 'PDIP40' ? esc(p.silkscreen) + ' · ' + esc(p.primary_name) : n + ' ' + esc(p.primary_name)}</text></g>`;
+  });
+  svgHost.innerHTML = s + '</svg>';
+  svgHost.querySelectorAll('.pin2d').forEach(g => {
+    g.onclick = () => onSelect(+g.dataset.pin);
+    g.onkeydown = e => { if (e.key === 'Enter') onSelect(+g.dataset.pin); };
+  });
+}
+
+// vista 2D para placas con dos cabezales dobles (p. ej., P1 y P2 de 2 x 25)
+function render2DDual(svgHost, ctx, onSelect) {
+  const { data, state } = ctx;
+  const ids = [...new Set(data.pins.map(p => p.connector.id))];
+  const rows = Math.max(...data.pins.map(p => Math.ceil(p.connector.position / 2)));
+  const pitch = 22, W = 420, top = 40, H = top + rows * pitch + 20;
+  const colX = { [ids[0]]: [118, 140], [ids[1]]: [262, 284] };
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagrama de ${esc(data.device.name)}, vista superior">
+    <rect x="100" y="${top - 26}" width="220" height="${rows * pitch + 36}" rx="8" fill="#ecebe6" stroke="#bbb"/>
+    <text x="${W / 2}" y="${top - 8}" font-size="12" text-anchor="middle" fill="#555">${esc(ids[0])} · vista superior · ${esc(ids[1])}</text>`;
+  data.pins.forEach(p => {
+    const c = p.connector, n = p.package_pin, k = c.position, odd = k % 2 === 1;
+    const x = colX[c.id][odd ? 0 : 1], y = top + pitch * ((k - 1) >> 1) + pitch / 2;
+    const { match, color } = pinState(p, state);
+    const outerLeft = c.id === ids[0] && odd, outerRight = c.id === ids[1] && !odd;
+    const sel = state.selected === n ? ' stroke="#000" stroke-width="2.5"' : '';
+    const label = esc(p.silkscreen), lx = outerLeft ? x - 14 : x + 14;
+    s += `<g class="pin2d" data-pin="${n}" tabindex="0" role="button" aria-label="${esc(c.id)}-${k} ${esc(p.silkscreen)}" style="cursor:pointer;opacity:${match ? 1 : .35}">
+      <rect x="${x - 9}" y="${y - 9}" width="18" height="18" rx="${k === 1 ? 0 : 9}" fill="${color}"${sel}/>
+      ${outerLeft || outerRight ? `<text x="${lx}" y="${y + 4}" font-size="12" text-anchor="${outerLeft ? 'end' : 'start'}">${label}</text>`
+        : `<text x="${c.id === ids[0] ? x + 14 : x - 14}" y="${y + 4}" font-size="11" fill="#333" text-anchor="${c.id === ids[0] ? 'start' : 'end'}">${label}</text>`}</g>`;
   });
   svgHost.innerHTML = s + '</svg>';
   svgHost.querySelectorAll('.pin2d').forEach(g => {

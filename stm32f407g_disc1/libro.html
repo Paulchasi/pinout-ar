@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STM32F407G-DISC1 · AR sobre el libro</title>
+<link rel="stylesheet" href="css/estilo.css">
+<script type="importmap">
+{ "imports": {
+  "three": "../vendor/three-0.160/three.module.min.js",
+  "three/addons/": "../vendor/three-0.160/addons/" } }
+</script>
+</head>
+<body>
+<div id="ar" class="ar-wrap"></div>
+<div class="ar-ui">
+  <a class="btn" href="index.html">← Visor 3D</a>
+  <select id="f-filter" aria-label="Filtrar por periférico"><option value="">Todos los periféricos</option></select>
+  <select id="f-prac" aria-label="Práctica"><option value="">Ninguna práctica</option></select>
+</div>
+<div class="start" id="start">
+  <h2>AR sobre el libro</h2>
+  <p>Apunte la cámara al marcador impreso (el recuadro con el QR y el dibujo de la placa).<br>Luego toque una pata para ver su ficha.</p>
+  <img src="marcador/marcador_stm32f407g_disc1.png" alt="Marcador impreso">
+  <button class="btn" id="go">Activar cámara</button>
+  <p class="hint" id="msg"></p>
+</div>
+<div class="sheet" id="sheet" hidden><button class="close" id="close" aria-label="Cerrar">✕</button><article class="ficha" id="ficha"></article></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MindARThree } from '../vendor/mind-ar/mindar-image-three.prod.js';
+import { loadData, fichaHTML, pinState, COLORS, filtersOf } from './js/pinout.js';
+
+const ctx = await loadData({ data: 'data/stm32f407g_disc1.json', anchors: 'modelo/anclajes_disc1.json' });
+const { data, anchors, pins, state } = ctx;
+const $ = id => document.getElementById(id);
+
+// controles (versión compacta)
+const groups = filtersOf(data);
+$('f-filter').innerHTML += groups.map(g => `<option>${g}</option>`).join('');
+$('f-prac').hidden = !Object.keys(data.practices_index || {}).some(k => k !== 'notas');
+$('f-prac').innerHTML += Object.keys(data.practices_index || {}).filter(k => k !== 'notas').map(k => `<option value="${k}">${k.toUpperCase()}</option>`).join('');
+$('f-filter').onchange = e => { state.filter = e.target.value; recolor(); };
+$('f-prac').onchange = e => { state.practice = e.target.value; recolor(); };
+$('close').onclick = () => { $('sheet').hidden = true; state.selected = null; recolor(); };
+
+// Geometría de la figura en el marcador (la escribe herramientas/generar_marcador.py):
+// MindAR usa ancho del marcador = 1 unidad, origen en el centro, Y hacia arriba.
+const FIG = await fetch('marcador/marcador_stm32f407g_disc1.json').then(r => r.json());
+const CHIP_CENTER = new THREE.Vector3(FIG.center_uv[0], FIG.center_uv[1], 0.01);
+const SCALE = FIG.units_per_m;
+
+const mindar = new MindARThree({ container: $('ar'), imageTargetSrc: 'marcador/marcador_stm32f407g_disc1.mind',
+  uiScanning: 'yes', uiLoading: 'yes', filterMinCF: 0.0001, filterBeta: 0.001 });
+const { renderer, scene, camera } = mindar;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 2.0));
+const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(0.3, 0.5, 1); scene.add(dl);
+const anchor = mindar.addAnchor(0);
+
+const gltf = await new GLTFLoader().loadAsync('modelo/stm32f407g_disc1.glb');
+const chip = gltf.scene;
+chip.rotation.x = Math.PI / 2;          // la placa (plano XZ, Y arriba) queda sobre el papel, USB del ST-LINK hacia arriba
+chip.scale.setScalar(SCALE);
+chip.position.copy(CHIP_CENTER);
+anchor.group.add(chip);
+
+const leads = {};
+chip.traverse(o => {
+  if (o.isMesh && /^LEAD_\d+$/.test(o.name)) { o.material = o.material.clone(); o.material.metalness = 0.15; o.material.roughness = 0.5; leads[+o.name.slice(5)] = o; }
+});
+
+// etiquetas como sprites (se dibujan sobre un canvas)
+const labels = {};
+function makeLabel(p, color, dim) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = dim ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.95)'; g.fillRect(0, 0, 256, 64);
+  g.fillStyle = color; g.fillRect(0, 0, 14, 64);
+  g.fillStyle = dim ? '#999' : '#111'; g.font = 'bold 36px system-ui, sans-serif'; g.textBaseline = 'middle';
+  g.fillText(p.connector && p.connector.id !== 'PDIP40' ? `${p.silkscreen} ${p.primary_name.startsWith('GPIO') ? p.primary_name : ''}` : `${p.package_pin} ${p.primary_name}`, 24, 34);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+anchors.forEach(a => {
+  const p = pins[a.pin];
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false }));
+  const pos = new THREE.Vector3(...a.position_m).add(new THREE.Vector3(Math.sign(a.normal[0]) * 0.0012, 0.0005, 0));
+  s.position.copy(pos);
+  s.scale.set(0.0064, 0.0016, 1);
+  s.center.set(a.normal[0] < 0 ? 1 : 0, 0.5);
+  s.userData.pin = a.pin;
+  chip.add(s); labels[a.pin] = s;
+});
+
+// volúmenes invisibles de selección (esfera de 1,1 mm por pin): toques más fiables que sobre la geometría fina
+const pickers = anchors.map(a => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.0011, 10, 8), new THREE.MeshBasicMaterial({ visible: false }));
+  m.position.set(...a.position_m);   // en este modelo el anclaje está sobre la punta del pin
+  m.userData.pin = a.pin; chip.add(m); return m;
+});
+
+function recolor() {
+  data.pins.forEach(p => {
+    const { match, color } = pinState(p, state);
+    const l = leads[p.package_pin];
+    if (l) { l.material.color.set(color); l.material.emissive.set(state.selected === p.package_pin ? 0x555555 : 0x000000); }
+    const s = labels[p.package_pin];
+    s.material.map?.dispose(); s.material.map = makeLabel(p, color, !match); s.material.needsUpdate = true;
+  });
+}
+recolor();
+
+// selección por toque
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+$('ar').addEventListener('pointerdown', ev => {   // el contenedor recibe el toque (MindAR superpone su capa CSS3D al lienzo)
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  // prioridad: patas; si no se tocó ninguna, etiquetas
+  const hit = ray.intersectObjects(pickers, false)[0] || ray.intersectObjects(Object.values(leads), false)[0] || ray.intersectObjects(Object.values(labels), false)[0];
+  if (!hit) return;
+  const n = hit.object.userData.pin || +hit.object.name.slice(5);
+  state.selected = n; $('ficha').innerHTML = fichaHTML(pins[n], state, data); $('sheet').hidden = false; recolor();
+});
+
+anchor.onTargetFound = () => { document.body.dataset.tracking = 'found'; };
+anchor.onTargetLost = () => { document.body.dataset.tracking = 'lost'; };
+
+async function start() {
+  $('msg').textContent = 'Iniciando la cámara…';
+  try {
+    await mindar.start();
+    $('start').hidden = true;
+    renderer.setAnimationLoop(() => renderer.render(scene, camera));
+    document.body.dataset.ready = 'ar';
+  } catch (e) {
+    $('msg').textContent = 'No se pudo usar la cámara: ' + (e.message || e) + '. Use el visor 3D.';
+  }
+}
+$('go').onclick = start;
+if (new URLSearchParams(location.search).get('test') === '1') {   // solo para pruebas automáticas
+  window.__pt = n => { const v = new THREE.Vector3(); leads[n].getWorldPosition(v);
+    const a = anchors.find(x => x.pin === n); v.set(...a.position_m);
+    chip.localToWorld(v); v.project(camera);
+    const r = renderer.domElement.getBoundingClientRect();
+    return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; };
+}
+if (new URLSearchParams(location.search).get('auto') === '1') start();
+</script>
+</body>
+</html>
