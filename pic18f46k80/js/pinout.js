@@ -4,24 +4,28 @@
 export const COLORS = {
   power: '#D55E00', ground: '#7F7F7F', reset_prog: '#CC79A7', oscillator: '#F0E442',
   analog: '#009E73', serial: '#0072B2', pwm_timer: '#E69F00', gpio: '#56B4E9',
-  interrupt: '#56B4E9', other: '#9AA0A6'
+  interrupt: '#56B4E9', other: '#9AA0A6', reserved: '#3C4043'
 };
 export const CAT_LABEL = {
   power: 'Alimentación', ground: 'Tierra', reset_prog: 'Reset y programación', oscillator: 'Oscilador',
   analog: 'Analógica', serial: 'Comunicación serie', pwm_timer: 'PWM, CCP y timers', gpio: 'E/S digital',
-  interrupt: 'Interrupción', other: 'Otros'
+  interrupt: 'Interrupción', other: 'Otros', reserved: 'Reservado (no usar)'
 };
 const GROUP_CAT = {
   'Alimentacion': 'power', 'Alimentación': 'power', 'ADC': 'analog', 'Comparadores/DAC/VREF': 'analog',
   'EUSART1': 'serial', 'EUSART2': 'serial', 'MSSP1': 'serial', 'MSSP2': 'serial', 'CCP/PWM': 'pwm_timer',
   'Timers': 'pwm_timer', 'Interrupciones': 'gpio', 'Oscilador': 'oscillator', 'ICSP/Reset': 'reset_prog',
-  'Otros': 'other', 'E/S digital': 'gpio', 'ECAN': 'serial', 'MSSP': 'serial'
+  'Otros': 'other', 'E/S digital': 'gpio', 'ECAN': 'serial', 'MSSP': 'serial',
+  'ADC1': 'analog', 'ADC2': 'analog', 'DAC': 'analog', 'Táctil': 'other', 'RTC': 'other', 'Reloj': 'oscillator',
+  'JTAG': 'reset_prog', 'UART0': 'serial', 'UART1': 'serial', 'UART2': 'serial', 'SPI': 'serial', 'SD/SDIO': 'serial',
+  'Ethernet': 'serial', 'Reset/Arranque': 'reset_prog', 'Flash interna': 'reserved'
 };
-const FILTER_ORDER = ['Alimentación', 'ADC', 'Comparadores/DAC/VREF', 'EUSART1', 'EUSART2', 'MSSP', 'MSSP1', 'MSSP2', 'ECAN',
-  'CCP/PWM', 'Timers', 'Interrupciones', 'Oscilador', 'ICSP/Reset', 'Otros'];
+const FILTER_ORDER = ['Alimentación', 'ADC', 'ADC1', 'ADC2', 'DAC', 'Comparadores/DAC/VREF', 'Táctil', 'EUSART1', 'EUSART2',
+  'UART0', 'UART1', 'UART2', 'MSSP', 'MSSP1', 'MSSP2', 'SPI', 'SD/SDIO', 'ECAN', 'Ethernet', 'CCP/PWM', 'Timers', 'Interrupciones',
+  'Oscilador', 'Reloj', 'RTC', 'ICSP/Reset', 'JTAG', 'Reset/Arranque', 'Flash interna', 'Otros'];
 export const filtersOf = data => {
   const present = new Set(data.pins.flatMap(p => p.functions.map(f => normGroup(f.filter_group))));
-  return FILTER_ORDER.filter(f => present.has(f));
+  return [...FILTER_ORDER.filter(f => present.has(f)), ...[...present].filter(f => !FILTER_ORDER.includes(f) && f !== 'E/S digital')];
 };
 const DIR = { io: 'E/S', in: 'Entrada', out: 'Salida', power: 'Alimentación' };
 const LEVEL = { critical: 'Crítico', caution: 'Atención', info: 'Info' };
@@ -56,6 +60,7 @@ export function pinState(pin, st) {
 function resetText(pin, cfg) {
   const r = pin.reset_state || {};
   if (pin.package_pin === 1) return cfg.MCLRE === 1 ? 'MCLR (reset externo activo en bajo); RE3 deshabilitado (MCLRE = 1).' : 'RE3, solo entrada digital (MCLRE = 0).';
+  if (r.strapping) return `Pin de arranque (strapping): ${r.strapping.toLowerCase()} interno durante el reset; después queda libre como E/S.`;
   if (!r.mode) return '—';
   let mode = r.mode;
   const pb = 'PBADEN' in cfg && /^RB[0-5]$/.test(pin.primary_name);
@@ -87,6 +92,8 @@ export function fichaHTML(pin, st, data) {
     e.max_current_into_VDD_mA ? `máx. ${e.max_current_into_VDD_mA} mA hacia VDD (−40 a +85 °C)` : '',
     e.max_current_out_of_VSS_mA ? `máx. ${e.max_current_out_of_VSS_mA} mA desde VSS (−40 a +85 °C)` : '',
     e.max_current_mA ? `máx. ${e.max_current_mA} mA por pin` : '',
+    e.source_current_mA_typ ? `entrega típ. ${e.source_current_mA_typ} mA, absorbe típ. ${e.sink_current_mA_typ} mA` : '',
+    e.voltage_domain && !e.max_current_mA && !e.vdd_range_V ? `lógica ${esc(e.voltage_domain)}` : '',
     e.pin_voltage_range ? `tensión en el pin: ${esc(e.pin_voltage_range)}` : '',
     e.input_only ? 'solo entrada' : '',
     pin.pull_up ? 'pull-up interno disponible' : ''].filter(Boolean).join(' · ') || '—';
@@ -99,8 +106,11 @@ export function fichaHTML(pin, st, data) {
   const status = pin.status === 'verified' ? 'Verificado (prueba física y revisión)'
     : pin.status === 'datasheet_consistent' ? 'Coherente con la hoja de datos y el pack de Microchip; verificación física pendiente'
     : 'Pendiente de revisión';
-  return `<header><h2>Pin ${pin.package_pin} · ${esc(pin.primary_name)}</h2>
-    <span class="cat" style="--c:${COLORS[pin.color_category]}">${CAT_LABEL[pin.color_category]}</span></header>
+  const isBoard = pin.connector && pin.connector.id !== 'PDIP40';
+  const title = isBoard ? `${esc(pin.connector.id)}-${pin.connector.position} · «${esc(pin.silkscreen)}» · ${esc(pin.primary_name)}` : `Pin ${pin.package_pin} · ${esc(pin.primary_name)}`;
+  const sub = isBoard ? `<p class="sub">Cabezal ${esc(pin.connector.id)}, posición ${pin.connector.position}${pin.module_pin ? ` · pin ${pin.module_pin} del módulo` : ''}${pin.net ? ` · red ${esc(pin.net)}` : ''}</p>` : '';
+  return `<header><h2>${title}</h2>
+    <span class="cat" style="--c:${COLORS[pin.color_category]}">${CAT_LABEL[pin.color_category]}</span></header>${sub}
     <section><h3>Funciones</h3><ul class="fns">${fx}</ul></section>
     <section><h3>Estado al reset</h3><p>${esc(resetText(pin, cfg))}</p></section>
     <section><h3>Límites</h3><p>${lim}</p></section>
@@ -115,7 +125,7 @@ export function buildControls(el, ctx, onChange) {
   el.innerHTML = `
     <label>Periférico <select id="f-filter"><option value="">Todos</option>${filtersOf(data).map(f => `<option>${f}</option>`).join('')}</select></label>
     <label ${prac.length ? '' : 'hidden'}>Práctica <select id="f-prac"><option value="">Ninguna</option>${prac.map(([k, v]) => `<option value="${k}">${k.toUpperCase()} — ${esc(v.split(' (')[0])}</option>`).join('')}</select></label>
-    <details class="cfg"><summary>Configuración (bits CONFIG3H)</summary>
+    <details class="cfg" ${Object.keys(state.config).length ? '' : 'hidden'}><summary>Configuración (bits CONFIG3H)</summary>
       ${Object.keys(state.config).map(id => {
         const c = data.config_options.find(x => x.id === id);
         return `<label class="sw"><input type="checkbox" data-cfg="${id}" ${state.config[id] ? 'checked' : ''}> <b>${id}</b> = <span>${state.config[id]}</span>
@@ -131,9 +141,10 @@ export function buildControls(el, ctx, onChange) {
   });
 }
 
-export function legendHTML() {
-  return ['power', 'ground', 'reset_prog', 'oscillator', 'analog', 'serial', 'pwm_timer', 'gpio']
-    .map(k => `<span><i style="background:${COLORS[k]}"></i>${CAT_LABEL[k]}</span>`).join('');
+export function legendHTML(data) {
+  const used = data ? new Set(data.pins.map(p => p.color_category)) : null;
+  return ['power', 'ground', 'reset_prog', 'oscillator', 'analog', 'serial', 'pwm_timer', 'gpio', 'reserved']
+    .filter(k => !used || used.has(k)).map(k => `<span><i style="background:${COLORS[k]}"></i>${CAT_LABEL[k]}</span>`).join('');
 }
 
 export function practiceListHTML(ctx) {
@@ -148,19 +159,20 @@ export function practiceListHTML(ctx) {
 // ---------------------------------------------------------------- vista 2D (respaldo)
 export function render2D(svgHost, ctx, onSelect) {
   const { data, state } = ctx;
-  const W = 340, H = 640, bx = 110, bw = 120, by = 30, bh = 580, pitch = (bh - 20) / 20;
+  const half = data.pins.length / 2, W = 360, H = 640, bx = 120, bw = 120, by = 30, bh = 580, pitch = (bh - 20) / half;
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagrama del ${esc(data.device.name)}, vista superior">
     <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#1c1c1e"/>
     <path d="M ${bx + bw / 2 - 14} ${by} A 14 14 0 0 0 ${bx + bw / 2 + 14} ${by}" fill="#fff"/>
     <text x="${bx + bw / 2}" y="${by + bh / 2}" fill="#ddd" font-size="14" text-anchor="middle" transform="rotate(-90 ${bx + bw / 2} ${by + bh / 2})">${esc(data.device.name)}</text>`;
   data.pins.forEach(p => {
-    const n = p.package_pin, left = n <= 20, i = left ? n - 1 : 40 - n;
+    const N = data.pins.length, half = N / 2, n = p.package_pin, left = n <= half;
+    const i = left ? n - 1 : (p.connector && p.connector.id !== 'PDIP40' ? n - half - 1 : N - n);
     const y = by + 10 + pitch * (i + 0.5), { match, color } = pinState(p, state);
     const x = left ? bx - 22 : bx + bw;
     const sel = state.selected === n ? ' stroke="#000" stroke-width="2.5"' : '';
     s += `<g class="pin2d" data-pin="${n}" tabindex="0" role="button" aria-label="Pin ${n} ${esc(p.primary_name)}" style="cursor:pointer;opacity:${match ? 1 : .35}">
       <rect x="${x}" y="${y - 7}" width="22" height="14" fill="${color}"${sel}/>
-      <text x="${left ? x - 4 : x + 26}" y="${y + 4}" font-size="12" text-anchor="${left ? 'end' : 'start'}">${n} ${esc(p.primary_name)}</text></g>`;
+      <text x="${left ? x - 4 : x + 26}" y="${y + 4}" font-size="12" text-anchor="${left ? 'end' : 'start'}">${p.connector && p.connector.id !== 'PDIP40' ? esc(p.silkscreen) + ' · ' + esc(p.primary_name) : n + ' ' + esc(p.primary_name)}</text></g>`;
   });
   svgHost.innerHTML = s + '</svg>';
   svgHost.querySelectorAll('.pin2d').forEach(g => {

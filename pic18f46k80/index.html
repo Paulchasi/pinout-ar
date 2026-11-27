@@ -50,7 +50,7 @@ const { data, anchors, pins, state } = ctx;
 const mv = document.getElementById('mv');
 const view2d = document.getElementById('view2d');
 const ficha = document.getElementById('ficha');
-document.getElementById('legend').innerHTML = legendHTML();
+document.getElementById('legend').innerHTML = legendHTML(data);
 document.getElementById('ver').textContent = `Generado: ${data.generated}.`;
 
 // etiquetas (hotspots) en el hombro de cada pata

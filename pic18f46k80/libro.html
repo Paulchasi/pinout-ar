@@ -46,10 +46,11 @@ $('f-filter').onchange = e => { state.filter = e.target.value; recolor(); };
 $('f-prac').onchange = e => { state.practice = e.target.value; recolor(); };
 $('close').onclick = () => { $('sheet').hidden = true; state.selected = null; recolor(); };
 
-// La figura del chip en el marcador ocupa x = 560..790 px y y = 90..910 px de 1000 px.
-// MindAR: ancho del marcador = 1 unidad, origen en el centro, Y hacia arriba.
-const CHIP_CENTER = new THREE.Vector3((560 + 115) / 1000 - 0.5, 0.5 - (90 + 410) / 1000, 0.01);
-const SCALE = 0.82 / 0.05175;            // 820 px de cuerpo dibujado / 51,75 mm del modelo
+// Geometría de la figura en el marcador (la escribe herramientas/generar_marcador.py):
+// MindAR usa ancho del marcador = 1 unidad, origen en el centro, Y hacia arriba.
+const FIG = await fetch('marcador/marcador_pic18f46k80.json').then(r => r.json());
+const CHIP_CENTER = new THREE.Vector3(FIG.center_uv[0], FIG.center_uv[1], 0.01);
+const SCALE = FIG.units_per_m;
 
 const mindar = new MindARThree({ container: $('ar'), imageTargetSrc: 'marcador/marcador_pic18f46k80.mind',
   uiScanning: 'yes', uiLoading: 'yes', filterMinCF: 0.0001, filterBeta: 0.001 });
@@ -94,6 +95,13 @@ anchors.forEach(a => {
   chip.add(s); labels[a.pin] = s;
 });
 
+// volúmenes invisibles de selección (esfera de 1,1 mm por pin): toques más fiables que sobre la geometría fina
+const pickers = anchors.map(a => {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.0011, 10, 8), new THREE.MeshBasicMaterial({ visible: false }));
+  m.position.set(a.position_m[0] - a.normal[0] * 0.001, a.position_m[1], a.position_m[2]);
+  m.userData.pin = a.pin; chip.add(m); return m;
+});
+
 function recolor() {
   data.pins.forEach(p => {
     const { match, color } = pinState(p, state);
@@ -112,7 +120,7 @@ $('ar').addEventListener('pointerdown', ev => {   // el contenedor recibe el toq
   ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ptr, camera);
   // prioridad: patas; si no se tocó ninguna, etiquetas
-  const hit = ray.intersectObjects(Object.values(leads), false)[0] || ray.intersectObjects(Object.values(labels), false)[0];
+  const hit = ray.intersectObjects(pickers, false)[0] || ray.intersectObjects(Object.values(leads), false)[0] || ray.intersectObjects(Object.values(labels), false)[0];
   if (!hit) return;
   const n = hit.object.userData.pin || +hit.object.name.slice(5);
   state.selected = n; $('ficha').innerHTML = fichaHTML(pins[n], state, data); $('sheet').hidden = false; recolor();
