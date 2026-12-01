@@ -29,6 +29,10 @@ model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
   padding: 2px 5px; border-radius: 4px; background: rgba(255,255,255,.92); border-left: 4px solid var(--c); color: #111; }
 .hs[data-side="left"] .lbl { right: 14px; border-left: 0; border-right: 4px solid var(--c); }
 .hs[data-side="right"] .lbl { left: 14px; }
+.hs[data-side="top"] .lbl, .hs[data-side="bottom"] .lbl { top: auto; left: 50%; writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg);
+  border-left: 0; padding: 5px 2px; }
+.hs[data-side="top"] .lbl { bottom: 14px; border-bottom: 4px solid var(--c); }
+.hs[data-side="bottom"] .lbl { top: 14px; transform: translateX(-50%) rotate(180deg); border-top: 4px solid var(--c); }
 .hs .n { color: #666; font-variant-numeric: tabular-nums; }
 .hs.dim { opacity: .28; } .hs.sel .lbl { outline: 2px solid #111; font-weight: 700; }
 .hs:not([data-visible]) { opacity: .2; pointer-events: none; }

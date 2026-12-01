@@ -20,11 +20,15 @@ const GROUP_CAT = {
   'JTAG': 'reset_prog', 'UART0': 'serial', 'UART1': 'serial', 'UART2': 'serial', 'SPI': 'serial', 'SD/SDIO': 'serial',
   'Ethernet': 'serial', 'Reset/Arranque': 'reset_prog', 'Flash interna': 'reserved',
   'CAN': 'serial', 'I2C': 'serial', 'I2S': 'serial', 'JTAG/SWD': 'reset_prog', 'USB OTG': 'serial',
-  'USART1': 'serial', 'USART2': 'serial', 'USART3': 'serial', 'USART6': 'serial', 'UART4': 'serial', 'UART5': 'serial'
+  'USART1': 'serial', 'USART2': 'serial', 'USART3': 'serial', 'USART6': 'serial', 'UART4': 'serial', 'UART5': 'serial',
+  'UART3': 'serial', 'UART6': 'serial', 'I2C1': 'serial', 'I2C2': 'serial', 'I2C3': 'serial', 'I2C4': 'serial', 'I2C5': 'serial',
+  'SPI1': 'serial', 'SPI2': 'serial', 'SPI3': 'serial', 'SPI4': 'serial', 'CAN1': 'serial', 'CAN2': 'serial', 'USB': 'serial',
+  'Output Compare/PWM': 'pwm_timer', 'Comparadores/VREF': 'analog', 'PMP': 'other', 'Trace': 'reset_prog', 'ICSP': 'reset_prog',
+  'Reset': 'reset_prog', 'chipKIT (MPIDE)': 'gpio'
 };
-const FILTER_ORDER = ['Alimentación', 'ADC', 'ADC1', 'ADC2', 'DAC', 'Comparadores/DAC/VREF', 'Táctil', 'EUSART1', 'EUSART2',
-  'UART0', 'UART1', 'UART2', 'USART1', 'USART2', 'USART3', 'UART4', 'UART5', 'USART6', 'MSSP', 'MSSP1', 'MSSP2', 'SPI', 'I2C', 'I2S', 'SD/SDIO', 'ECAN', 'CAN', 'USB OTG', 'Ethernet', 'CCP/PWM', 'Timers', 'Interrupciones',
-  'Oscilador', 'Reloj', 'RTC', 'ICSP/Reset', 'JTAG', 'JTAG/SWD', 'Reset/Arranque', 'Flash interna', 'Otros'];
+const FILTER_ORDER = ['chipKIT (MPIDE)', 'Alimentación', 'ADC', 'ADC1', 'ADC2', 'DAC', 'Comparadores/DAC/VREF', 'Táctil', 'EUSART1', 'EUSART2',
+  'UART0', 'UART1', 'UART2', 'UART3', 'UART4', 'UART5', 'UART6', 'USART1', 'USART2', 'USART3', 'USART6', 'MSSP', 'MSSP1', 'MSSP2', 'SPI', 'SPI1', 'SPI2', 'SPI3', 'SPI4', 'I2C', 'I2C1', 'I2C2', 'I2C3', 'I2C4', 'I2C5', 'I2S', 'SD/SDIO', 'ECAN', 'CAN', 'CAN1', 'CAN2', 'USB OTG', 'USB', 'Ethernet', 'CCP/PWM', 'Output Compare/PWM', 'Timers', 'Interrupciones',
+  'Oscilador', 'Reloj', 'RTC', 'ICSP/Reset', 'ICSP', 'Reset', 'JTAG', 'JTAG/SWD', 'Trace', 'Reset/Arranque', 'PMP', 'Flash interna', 'Otros'];
 export const filtersOf = data => {
   const present = new Set(data.pins.flatMap(p => p.functions.map(f => normGroup(f.filter_group))));
   return [...FILTER_ORDER.filter(f => present.has(f)), ...[...present].filter(f => !FILTER_ORDER.includes(f) && f !== 'E/S digital')];
@@ -99,8 +103,10 @@ export function fichaHTML(pin, st, data) {
     e.pin_voltage_range ? `tensión en el pin: ${esc(e.pin_voltage_range)}` : '',
     e.io_structure === 'FT' ? 'tolerante a 5 V en modo digital (FT)' : '',
     e.io_structure === 'TTa' ? 'NO tolera 5 V: máx. 3,3 V (TTa, va directo al ADC/DAC)' : '',
-    e.iio_recommended_mA ? `recomendado ±${e.iio_recommended_mA} mA por pin${e.iio_relaxed_mA ? ` (±${e.iio_relaxed_mA} mA con niveles relajados)` : ''}` : '',
-    e.iio_max_abs_mA ? `máximo absoluto ${e.iio_max_abs_mA} mA` : '',
+    e.io_structure === 'protegido' ? 'el chip no tolera 5 V; la placa lo protege (resistencia en serie y diodo)' : '',
+    e.io_structure === 'no_5V' ? 'NO tolera 5 V y no tiene protección en la placa: máx. 3,6 V' : '',
+    e.recommended_note ? esc(e.recommended_note) : e.iio_recommended_mA ? `recomendado ±${e.iio_recommended_mA} mA por pin${e.iio_relaxed_mA ? ` (±${e.iio_relaxed_mA} mA con niveles relajados)` : ''}` : '',
+    e.iio_max_abs_mA && !e.recommended_note ? `máximo absoluto ${e.iio_max_abs_mA} mA` : '',
     e.io_structure && e.note ? esc(e.note) : '',
     e.input_only ? 'solo entrada' : '',
     pin.pull_up ? 'pull-up interno disponible' : ''].filter(Boolean).join(' · ') || '—';
@@ -115,7 +121,7 @@ export function fichaHTML(pin, st, data) {
     : 'Pendiente de revisión';
   const isBoard = pin.connector && pin.connector.id !== 'PDIP40';
   const title = isBoard ? `${esc(pin.connector.id)}-${pin.connector.position} · «${esc(pin.silkscreen)}» · ${esc(pin.primary_name)}` : `Pin ${pin.package_pin} · ${esc(pin.primary_name)}`;
-  const sub = isBoard ? `<p class="sub">Cabezal ${esc(pin.connector.id)}, posición ${pin.connector.position}${pin.module_pin ? ` · pin ${pin.module_pin} ${esc(data.device.module_pin_label || 'del módulo')}` : ''}${pin.net ? ` · red ${esc(pin.net)}` : ''}</p>` : '';
+  const sub = isBoard ? `<p class="sub">${pin.chipkit_pin != null ? `<b>Pin ${pin.chipkit_pin}</b> en MPIDE · ` : ''}Cabezal ${esc(pin.connector.id)}, posición ${pin.connector.position}${pin.module_pin ? ` · pin ${pin.module_pin} ${esc(data.device.module_pin_label || 'del módulo')}` : ''}${pin.net ? ` · red ${esc(pin.net)}` : ''}</p>` : '';
   return `<header><h2>${title}</h2>
     <span class="cat" style="--c:${COLORS[pin.color_category]}">${CAT_LABEL[pin.color_category]}</span></header>${sub}
     <section><h3>Funciones</h3><ul class="fns">${fx}</ul></section>
@@ -166,6 +172,7 @@ export function practiceListHTML(ctx) {
 // ---------------------------------------------------------------- vista 2D (respaldo)
 export function render2D(svgHost, ctx, onSelect) {
   const { data, state } = ctx;
+  if (ctx.layout2d === 'anchors') return render2DAnchors(svgHost, ctx, onSelect);
   if ((data.connectors || []).some(c => /^header 2x/.test(c.type))) return render2DDual(svgHost, ctx, onSelect);
   const half = data.pins.length / 2, W = 360, H = 640, bx = 120, bw = 120, by = 30, bh = 580, pitch = (bh - 20) / half;
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagrama del ${esc(data.device.name)}, vista superior">
@@ -210,6 +217,31 @@ function render2DDual(svgHost, ctx, onSelect) {
       <rect x="${x - 9}" y="${y - 9}" width="18" height="18" rx="${k === 1 ? 0 : 9}" fill="${color}"${sel}/>
       ${outerLeft || outerRight ? `<text x="${lx}" y="${y + 4}" font-size="12" text-anchor="${outerLeft ? 'end' : 'start'}">${label}</text>`
         : `<text x="${c.id === ids[0] ? x + 14 : x - 14}" y="${y + 4}" font-size="11" fill="#333" text-anchor="${c.id === ids[0] ? 'start' : 'end'}">${label}</text>`}</g>`;
+  });
+  svgHost.innerHTML = s + '</svg>';
+  svgHost.querySelectorAll('.pin2d').forEach(g => {
+    g.onclick = () => onSelect(+g.dataset.pin);
+    g.onkeydown = e => { if (e.key === 'Enter') onSelect(+g.dataset.pin); };
+  });
+}
+
+// vista 2D con la posición real de cada pin (anclajes del modelo 3D, vista superior)
+function render2DAnchors(svgHost, ctx, onSelect) {
+  const { data, state, anchors, pins } = ctx;
+  const xs = anchors.map(a => a.position_m[0] * 1000), zs = anchors.map(a => a.position_m[2] * 1000);
+  const x0 = Math.min(...xs) - 14, x1 = Math.max(...xs) + 14, z0 = Math.min(...zs) - 16, z1 = Math.max(...zs) + 16;
+  const k = 9, W = (x1 - x0) * k, H = (z1 - z0) * k, X = x => (x * 1000 - x0) * k, Y = z => (z * 1000 - z0) * k;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagrama de ${esc(data.device.name)}, vista superior" style="max-height:none;width:100%;height:auto">
+    <rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="14" fill="#b2182b" opacity=".9"/>
+    <text x="${W / 2}" y="${H / 2}" fill="#fff" font-size="22" text-anchor="middle" opacity=".8">${esc(data.device.name)} · vista superior</text>`;
+  anchors.forEach(a => {
+    const p = pins[a.pin], n = a.pin, x = X(a.position_m[0]), y = Y(a.position_m[2]), [nx, , nz] = a.normal;
+    const { match, color } = pinState(p, state), sel = state.selected === n ? ' stroke="#000" stroke-width="3"' : ' stroke="#fff" stroke-width="1.5"';
+    const lab = esc(p.silkscreen);
+    const t = nz ? `<text transform="translate(${x + 4} ${y + nz * 13}) rotate(-90)" font-size="12" fill="#fff" text-anchor="${nz < 0 ? 'start' : 'end'}">${lab}</text>`
+                 : `<text x="${x + nx * 13}" y="${y + 4}" font-size="12" fill="#fff" text-anchor="${nx < 0 ? 'end' : 'start'}">${lab}</text>`;
+    s += `<g class="pin2d" data-pin="${n}" tabindex="0" role="button" aria-label="${esc(p.connector.id)}-${p.connector.position} ${lab}" style="cursor:pointer;opacity:${match ? 1 : .35}">
+      <rect x="${x - 9}" y="${y - 9}" width="18" height="18" rx="3" fill="${color}"${sel}/>${t}</g>`;
   });
   svgHost.innerHTML = s + '</svg>';
   svgHost.querySelectorAll('.pin2d').forEach(g => {

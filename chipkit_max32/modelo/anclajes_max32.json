@@ -1,0 +1,1742 @@
+{
+  "units": "m",
+  "up": "+Y",
+  "pin1_end": "-Z (borde de J3/J14/J4)",
+  "seating_plane_y": 0.0,
+  "anchors": [
+    {
+      "pin": 1,
+      "node": "PIN_001",
+      "position_m": [
+        -0.02286,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J10",
+      "position": 1,
+      "from_gerber": false
+    },
+    {
+      "pin": 2,
+      "node": "PIN_002",
+      "position_m": [
+        -0.02032,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J10",
+      "position": 2,
+      "from_gerber": false
+    },
+    {
+      "pin": 3,
+      "node": "PIN_003",
+      "position_m": [
+        -0.01778,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J10",
+      "position": 3,
+      "from_gerber": true
+    },
+    {
+      "pin": 4,
+      "node": "PIN_004",
+      "position_m": [
+        -0.01524,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J10",
+      "position": 4,
+      "from_gerber": true
+    },
+    {
+      "pin": 5,
+      "node": "PIN_005",
+      "position_m": [
+        -0.0127,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J10",
+      "position": 5,
+      "from_gerber": true
+    },
+    {
+      "pin": 6,
+      "node": "PIN_006",
+      "position_m": [
+        -0.01016,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J10",
+      "position": 6,
+      "from_gerber": true
+    },
+    {
+      "pin": 7,
+      "node": "PIN_007",
+      "position_m": [
+        -0.00762,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J10",
+      "position": 7,
+      "from_gerber": true
+    },
+    {
+      "pin": 8,
+      "node": "PIN_008",
+      "position_m": [
+        -0.00508,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J10",
+      "position": 8,
+      "from_gerber": true
+    },
+    {
+      "pin": 9,
+      "node": "PIN_009",
+      "position_m": [
+        0.0,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J5",
+      "position": 1,
+      "from_gerber": true
+    },
+    {
+      "pin": 10,
+      "node": "PIN_010",
+      "position_m": [
+        0.00254,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J5",
+      "position": 2,
+      "from_gerber": true
+    },
+    {
+      "pin": 11,
+      "node": "PIN_011",
+      "position_m": [
+        0.00508,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J5",
+      "position": 3,
+      "from_gerber": true
+    },
+    {
+      "pin": 12,
+      "node": "PIN_012",
+      "position_m": [
+        0.00762,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J5",
+      "position": 4,
+      "from_gerber": true
+    },
+    {
+      "pin": 13,
+      "node": "PIN_013",
+      "position_m": [
+        0.01016,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J5",
+      "position": 5,
+      "from_gerber": true
+    },
+    {
+      "pin": 14,
+      "node": "PIN_014",
+      "position_m": [
+        0.0127,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J5",
+      "position": 6,
+      "from_gerber": true
+    },
+    {
+      "pin": 15,
+      "node": "PIN_015",
+      "position_m": [
+        0.01524,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J5",
+      "position": 7,
+      "from_gerber": true
+    },
+    {
+      "pin": 16,
+      "node": "PIN_016",
+      "position_m": [
+        0.01778,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J5",
+      "position": 8,
+      "from_gerber": true
+    },
+    {
+      "pin": 17,
+      "node": "PIN_017",
+      "position_m": [
+        0.02286,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J7",
+      "position": 1,
+      "from_gerber": true
+    },
+    {
+      "pin": 18,
+      "node": "PIN_018",
+      "position_m": [
+        0.0254,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J7",
+      "position": 2,
+      "from_gerber": true
+    },
+    {
+      "pin": 19,
+      "node": "PIN_019",
+      "position_m": [
+        0.02794,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J7",
+      "position": 3,
+      "from_gerber": true
+    },
+    {
+      "pin": 20,
+      "node": "PIN_020",
+      "position_m": [
+        0.03048,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J7",
+      "position": 4,
+      "from_gerber": true
+    },
+    {
+      "pin": 21,
+      "node": "PIN_021",
+      "position_m": [
+        0.03302,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J7",
+      "position": 5,
+      "from_gerber": true
+    },
+    {
+      "pin": 22,
+      "node": "PIN_022",
+      "position_m": [
+        0.03556,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J7",
+      "position": 6,
+      "from_gerber": true
+    },
+    {
+      "pin": 23,
+      "node": "PIN_023",
+      "position_m": [
+        0.0381,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J7",
+      "position": 7,
+      "from_gerber": true
+    },
+    {
+      "pin": 24,
+      "node": "PIN_024",
+      "position_m": [
+        0.04064,
+        0.01172,
+        0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J7",
+      "position": 8,
+      "from_gerber": true
+    },
+    {
+      "pin": 25,
+      "node": "PIN_025",
+      "position_m": [
+        0.04318,
+        0.01172,
+        0.01905
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J15",
+      "position": 1,
+      "from_gerber": true
+    },
+    {
+      "pin": 26,
+      "node": "PIN_026",
+      "position_m": [
+        0.04572,
+        0.01172,
+        0.01905
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J15",
+      "position": 2,
+      "from_gerber": true
+    },
+    {
+      "pin": 27,
+      "node": "PIN_027",
+      "position_m": [
+        0.04572,
+        0.01172,
+        0.01651
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 1,
+      "from_gerber": true
+    },
+    {
+      "pin": 28,
+      "node": "PIN_028",
+      "position_m": [
+        0.04318,
+        0.01172,
+        0.01651
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 2,
+      "from_gerber": true
+    },
+    {
+      "pin": 29,
+      "node": "PIN_029",
+      "position_m": [
+        0.04572,
+        0.01172,
+        0.01397
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 3,
+      "from_gerber": true
+    },
+    {
+      "pin": 30,
+      "node": "PIN_030",
+      "position_m": [
+        0.04318,
+        0.01172,
+        0.01397
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 4,
+      "from_gerber": true
+    },
+    {
+      "pin": 31,
+      "node": "PIN_031",
+      "position_m": [
+        0.04572,
+        0.01172,
+        0.01143
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 5,
+      "from_gerber": true
+    },
+    {
+      "pin": 32,
+      "node": "PIN_032",
+      "position_m": [
+        0.04318,
+        0.01172,
+        0.01143
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 6,
+      "from_gerber": true
+    },
+    {
+      "pin": 33,
+      "node": "PIN_033",
+      "position_m": [
+        0.04572,
+        0.01172,
+        0.00889
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 7,
+      "from_gerber": true
+    },
+    {
+      "pin": 34,
+      "node": "PIN_034",
+      "position_m": [
+        0.04318,
+        0.01172,
+        0.00889
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 8,
+      "from_gerber": true
+    },
+    {
+      "pin": 35,
+      "node": "PIN_035",
+      "position_m": [
+        0.04572,
+        0.01172,
+        0.00635
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 9,
+      "from_gerber": true
+    },
+    {
+      "pin": 36,
+      "node": "PIN_036",
+      "position_m": [
+        0.04318,
+        0.01172,
+        0.00635
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 10,
+      "from_gerber": true
+    },
+    {
+      "pin": 37,
+      "node": "PIN_037",
+      "position_m": [
+        0.04572,
+        0.01172,
+        0.00381
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 11,
+      "from_gerber": true
+    },
+    {
+      "pin": 38,
+      "node": "PIN_038",
+      "position_m": [
+        0.04318,
+        0.01172,
+        0.00381
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 12,
+      "from_gerber": true
+    },
+    {
+      "pin": 39,
+      "node": "PIN_039",
+      "position_m": [
+        0.04572,
+        0.01172,
+        0.00127
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 13,
+      "from_gerber": true
+    },
+    {
+      "pin": 40,
+      "node": "PIN_040",
+      "position_m": [
+        0.04318,
+        0.01172,
+        0.00127
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 14,
+      "from_gerber": true
+    },
+    {
+      "pin": 41,
+      "node": "PIN_041",
+      "position_m": [
+        0.04572,
+        0.01172,
+        -0.00127
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 15,
+      "from_gerber": true
+    },
+    {
+      "pin": 42,
+      "node": "PIN_042",
+      "position_m": [
+        0.04318,
+        0.01172,
+        -0.00127
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J8",
+      "position": 16,
+      "from_gerber": true
+    },
+    {
+      "pin": 43,
+      "node": "PIN_043",
+      "position_m": [
+        0.04572,
+        0.01172,
+        -0.00381
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 1,
+      "from_gerber": true
+    },
+    {
+      "pin": 44,
+      "node": "PIN_044",
+      "position_m": [
+        0.04318,
+        0.01172,
+        -0.00381
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 2,
+      "from_gerber": true
+    },
+    {
+      "pin": 45,
+      "node": "PIN_045",
+      "position_m": [
+        0.04572,
+        0.01172,
+        -0.00635
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 3,
+      "from_gerber": true
+    },
+    {
+      "pin": 46,
+      "node": "PIN_046",
+      "position_m": [
+        0.04318,
+        0.01172,
+        -0.00635
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 4,
+      "from_gerber": true
+    },
+    {
+      "pin": 47,
+      "node": "PIN_047",
+      "position_m": [
+        0.04572,
+        0.01172,
+        -0.00889
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 5,
+      "from_gerber": true
+    },
+    {
+      "pin": 48,
+      "node": "PIN_048",
+      "position_m": [
+        0.04318,
+        0.01172,
+        -0.00889
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 6,
+      "from_gerber": true
+    },
+    {
+      "pin": 49,
+      "node": "PIN_049",
+      "position_m": [
+        0.04572,
+        0.01172,
+        -0.01143
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 7,
+      "from_gerber": true
+    },
+    {
+      "pin": 50,
+      "node": "PIN_050",
+      "position_m": [
+        0.04318,
+        0.01172,
+        -0.01143
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 8,
+      "from_gerber": true
+    },
+    {
+      "pin": 51,
+      "node": "PIN_051",
+      "position_m": [
+        0.04572,
+        0.01172,
+        -0.01397
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 9,
+      "from_gerber": true
+    },
+    {
+      "pin": 52,
+      "node": "PIN_052",
+      "position_m": [
+        0.04318,
+        0.01172,
+        -0.01397
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 10,
+      "from_gerber": true
+    },
+    {
+      "pin": 53,
+      "node": "PIN_053",
+      "position_m": [
+        0.04572,
+        0.01172,
+        -0.01651
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 11,
+      "from_gerber": true
+    },
+    {
+      "pin": 54,
+      "node": "PIN_054",
+      "position_m": [
+        0.04318,
+        0.01172,
+        -0.01651
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 12,
+      "from_gerber": true
+    },
+    {
+      "pin": 55,
+      "node": "PIN_055",
+      "position_m": [
+        0.04572,
+        0.01172,
+        -0.01905
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 13,
+      "from_gerber": true
+    },
+    {
+      "pin": 56,
+      "node": "PIN_056",
+      "position_m": [
+        0.04318,
+        0.01172,
+        -0.01905
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 14,
+      "from_gerber": true
+    },
+    {
+      "pin": 57,
+      "node": "PIN_057",
+      "position_m": [
+        0.04572,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 15,
+      "from_gerber": true
+    },
+    {
+      "pin": 58,
+      "node": "PIN_058",
+      "position_m": [
+        0.04318,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J9",
+      "position": 16,
+      "from_gerber": true
+    },
+    {
+      "pin": 59,
+      "node": "PIN_059",
+      "position_m": [
+        0.04318,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        -1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J6",
+      "position": 1,
+      "from_gerber": true
+    },
+    {
+      "pin": 60,
+      "node": "PIN_060",
+      "position_m": [
+        0.04572,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "connector": "J6",
+      "position": 2,
+      "from_gerber": true
+    },
+    {
+      "pin": 61,
+      "node": "PIN_061",
+      "position_m": [
+        0.03556,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J4",
+      "position": 1,
+      "from_gerber": true
+    },
+    {
+      "pin": 62,
+      "node": "PIN_062",
+      "position_m": [
+        0.03302,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J4",
+      "position": 2,
+      "from_gerber": true
+    },
+    {
+      "pin": 63,
+      "node": "PIN_063",
+      "position_m": [
+        0.03048,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J4",
+      "position": 3,
+      "from_gerber": true
+    },
+    {
+      "pin": 64,
+      "node": "PIN_064",
+      "position_m": [
+        0.02794,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J4",
+      "position": 4,
+      "from_gerber": true
+    },
+    {
+      "pin": 65,
+      "node": "PIN_065",
+      "position_m": [
+        0.0254,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J4",
+      "position": 5,
+      "from_gerber": true
+    },
+    {
+      "pin": 66,
+      "node": "PIN_066",
+      "position_m": [
+        0.02286,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J4",
+      "position": 6,
+      "from_gerber": true
+    },
+    {
+      "pin": 67,
+      "node": "PIN_067",
+      "position_m": [
+        0.02032,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J4",
+      "position": 7,
+      "from_gerber": true
+    },
+    {
+      "pin": 68,
+      "node": "PIN_068",
+      "position_m": [
+        0.01778,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J4",
+      "position": 8,
+      "from_gerber": true
+    },
+    {
+      "pin": 69,
+      "node": "PIN_069",
+      "position_m": [
+        0.0127,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J14",
+      "position": 1,
+      "from_gerber": true
+    },
+    {
+      "pin": 70,
+      "node": "PIN_070",
+      "position_m": [
+        0.0127,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J14",
+      "position": 2,
+      "from_gerber": true
+    },
+    {
+      "pin": 71,
+      "node": "PIN_071",
+      "position_m": [
+        0.01016,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J14",
+      "position": 3,
+      "from_gerber": true
+    },
+    {
+      "pin": 72,
+      "node": "PIN_072",
+      "position_m": [
+        0.01016,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J14",
+      "position": 4,
+      "from_gerber": true
+    },
+    {
+      "pin": 73,
+      "node": "PIN_073",
+      "position_m": [
+        0.00762,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J14",
+      "position": 5,
+      "from_gerber": true
+    },
+    {
+      "pin": 74,
+      "node": "PIN_074",
+      "position_m": [
+        0.00762,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J14",
+      "position": 6,
+      "from_gerber": true
+    },
+    {
+      "pin": 75,
+      "node": "PIN_075",
+      "position_m": [
+        0.00508,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J14",
+      "position": 7,
+      "from_gerber": true
+    },
+    {
+      "pin": 76,
+      "node": "PIN_076",
+      "position_m": [
+        0.00508,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J14",
+      "position": 8,
+      "from_gerber": true
+    },
+    {
+      "pin": 77,
+      "node": "PIN_077",
+      "position_m": [
+        0.00254,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J14",
+      "position": 9,
+      "from_gerber": true
+    },
+    {
+      "pin": 78,
+      "node": "PIN_078",
+      "position_m": [
+        0.00254,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J14",
+      "position": 10,
+      "from_gerber": true
+    },
+    {
+      "pin": 79,
+      "node": "PIN_079",
+      "position_m": [
+        0.0,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J14",
+      "position": 11,
+      "from_gerber": true
+    },
+    {
+      "pin": 80,
+      "node": "PIN_080",
+      "position_m": [
+        0.0,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J14",
+      "position": 12,
+      "from_gerber": true
+    },
+    {
+      "pin": 81,
+      "node": "PIN_081",
+      "position_m": [
+        -0.00254,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J14",
+      "position": 13,
+      "from_gerber": true
+    },
+    {
+      "pin": 82,
+      "node": "PIN_082",
+      "position_m": [
+        -0.00254,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J14",
+      "position": 14,
+      "from_gerber": true
+    },
+    {
+      "pin": 83,
+      "node": "PIN_083",
+      "position_m": [
+        -0.00508,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J14",
+      "position": 15,
+      "from_gerber": true
+    },
+    {
+      "pin": 84,
+      "node": "PIN_084",
+      "position_m": [
+        -0.00508,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J14",
+      "position": 16,
+      "from_gerber": true
+    },
+    {
+      "pin": 85,
+      "node": "PIN_085",
+      "position_m": [
+        -0.009144,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J3",
+      "position": 1,
+      "from_gerber": true
+    },
+    {
+      "pin": 86,
+      "node": "PIN_086",
+      "position_m": [
+        -0.009144,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J3",
+      "position": 2,
+      "from_gerber": true
+    },
+    {
+      "pin": 87,
+      "node": "PIN_087",
+      "position_m": [
+        -0.011684,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J3",
+      "position": 3,
+      "from_gerber": true
+    },
+    {
+      "pin": 88,
+      "node": "PIN_088",
+      "position_m": [
+        -0.011684,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J3",
+      "position": 4,
+      "from_gerber": true
+    },
+    {
+      "pin": 89,
+      "node": "PIN_089",
+      "position_m": [
+        -0.014224,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J3",
+      "position": 5,
+      "from_gerber": true
+    },
+    {
+      "pin": 90,
+      "node": "PIN_090",
+      "position_m": [
+        -0.014224,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J3",
+      "position": 6,
+      "from_gerber": true
+    },
+    {
+      "pin": 91,
+      "node": "PIN_091",
+      "position_m": [
+        -0.016764,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J3",
+      "position": 7,
+      "from_gerber": true
+    },
+    {
+      "pin": 92,
+      "node": "PIN_092",
+      "position_m": [
+        -0.016764,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J3",
+      "position": 8,
+      "from_gerber": true
+    },
+    {
+      "pin": 93,
+      "node": "PIN_093",
+      "position_m": [
+        -0.019304,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J3",
+      "position": 9,
+      "from_gerber": true
+    },
+    {
+      "pin": 94,
+      "node": "PIN_094",
+      "position_m": [
+        -0.019304,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J3",
+      "position": 10,
+      "from_gerber": true
+    },
+    {
+      "pin": 95,
+      "node": "PIN_095",
+      "position_m": [
+        -0.021844,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J3",
+      "position": 11,
+      "from_gerber": true
+    },
+    {
+      "pin": 96,
+      "node": "PIN_096",
+      "position_m": [
+        -0.021844,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J3",
+      "position": 12,
+      "from_gerber": true
+    },
+    {
+      "pin": 97,
+      "node": "PIN_097",
+      "position_m": [
+        -0.024384,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J3",
+      "position": 13,
+      "from_gerber": true
+    },
+    {
+      "pin": 98,
+      "node": "PIN_098",
+      "position_m": [
+        -0.024384,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J3",
+      "position": 14,
+      "from_gerber": true
+    },
+    {
+      "pin": 99,
+      "node": "PIN_099",
+      "position_m": [
+        -0.026924,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J3",
+      "position": 15,
+      "from_gerber": true
+    },
+    {
+      "pin": 100,
+      "node": "PIN_100",
+      "position_m": [
+        -0.026924,
+        0.01172,
+        -0.02159
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "connector": "J3",
+      "position": 16,
+      "from_gerber": true
+    },
+    {
+      "pin": 101,
+      "node": "PIN_101",
+      "position_m": [
+        -0.032004,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J18",
+      "position": 1,
+      "from_gerber": false
+    },
+    {
+      "pin": 102,
+      "node": "PIN_102",
+      "position_m": [
+        -0.029464,
+        0.01172,
+        -0.02413
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        -1.0
+      ],
+      "connector": "J18",
+      "position": 2,
+      "from_gerber": false
+    }
+  ]
+}
