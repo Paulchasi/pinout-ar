@@ -1,0 +1,89 @@
+/* Visor de pinout — estilo común (3D, 2D y AR sobre el libro) */
+[hidden] { display: none !important; }
+:root { --bg: #f6f6f4; --fg: #1d1d1f; --mut: #5f6368; --line: #dadce0; --acc: #0b57d0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.top h1 { margin: 0; font-size: 18px; } .top h1 small { font-weight: 400; color: var(--mut); font-size: 13px; }
+.top nav { display: flex; gap: 6px; }
+button, .btn { font: inherit; font-size: 14px; padding: 7px 11px; border-radius: 8px; border: 1px solid var(--line);
+  background: #fff; color: var(--fg); text-decoration: none; cursor: pointer; }
+.btn { background: var(--acc); color: #fff; border-color: var(--acc); }
+main { display: grid; grid-template-columns: 1fr; }
+.stage { position: relative; height: 62vh; min-height: 380px; background: #ececea; }
+@media (min-width: 900px) { main { grid-template-columns: minmax(0, 1.4fr) minmax(340px, 1fr); height: calc(100vh - 98px); }
+  .panel { overflow: auto; border-left: 1px solid var(--line); } main .stage { height: 100%; } }
+model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
+.view2d { height: 100%; overflow: auto; display: flex; justify-content: center; padding: 8px; }
+.view2d svg { height: 100%; max-height: 640px; width: auto; }
+.tip { position: absolute; left: 10px; bottom: 6px; margin: 0; font-size: 12px; color: var(--mut); pointer-events: none; }
+.ar-btn { position: absolute; right: 10px; bottom: 30px; background: #fff; }
+.progress { display: none; }
+
+/* etiquetas de pines en el modelo */
+.hs { --c: #56B4E9; position: relative; width: 10px; height: 10px; padding: 0; border: 2px solid #fff;
+  border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px rgba(0,0,0,.35); cursor: pointer; }
+.hs .lbl { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 11px; line-height: 1;
+  padding: 2px 5px; border-radius: 4px; background: rgba(255,255,255,.92); border-left: 4px solid var(--c); color: #111; }
+.hs[data-side="left"] .lbl { right: 14px; border-left: 0; border-right: 4px solid var(--c); }
+.hs[data-side="right"] .lbl { left: 14px; }
+.hs[data-side="top"] .lbl, .hs[data-side="bottom"] .lbl { top: auto; left: 50%; writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg);
+  border-left: 0; padding: 5px 2px; }
+.hs[data-side="top"] .lbl { bottom: 14px; border-bottom: 4px solid var(--c); }
+.hs[data-side="bottom"] .lbl { top: 14px; transform: translateX(-50%) rotate(180deg); border-top: 4px solid var(--c); }
+.hs .n { color: #666; font-variant-numeric: tabular-nums; }
+.hs.dim { opacity: .28; } .hs.sel .lbl { outline: 2px solid #111; font-weight: 700; }
+.hs:not([data-visible]) { opacity: .2; pointer-events: none; }
+
+/* panel */
+.panel { padding: 12px 14px 24px; background: #fff; }
+.controls { display: grid; gap: 8px; }
+.controls label { display: grid; gap: 2px; font-size: 13px; color: var(--mut); }
+.controls select { font: inherit; padding: 6px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+.cfg { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.cfg summary { cursor: pointer; font-size: 14px; }
+.cfg .sw { display: block; margin: 6px 0; color: var(--fg); }
+.cfg .sw small { display: block; color: var(--mut); margin-left: 22px; }
+.hint { font-size: 12px; color: var(--mut); margin: 4px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 12px 0; font-size: 12px; color: var(--mut); }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.plist { padding-left: 0; list-style: none; font-size: 13px; } .plist li { margin: 3px 0; }
+.plist button { padding: 2px 7px; font-size: 12px; }
+
+.ficha { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+.ficha .empty { color: var(--mut); }
+.ficha header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ficha h2 { margin: 0; font-size: 20px; }
+.ficha h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--mut); margin: 14px 0 4px; }
+.ficha p { margin: 0; }
+.cat { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--c) 22%, white); border: 1px solid var(--c); }
+.fns, .warns, .prac { padding-left: 0; list-style: none; margin: 0; }
+.fn { padding: 5px 0; border-bottom: 1px dashed #eee; }
+.fn .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.fn .per { color: var(--mut); font-size: 13px; } .fn .en { color: #80868b; font-size: 12px; margin-left: 15px; }
+.fn.off { opacity: .5; } .fn.off b { text-decoration: line-through; }
+.cond { font-size: 12px; background: #fff4e5; border-radius: 4px; padding: 0 4px; }
+.w { padding: 5px 0; font-size: 14px; } .lvl { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
+.w.critical .lvl { background: #fce8e6; color: #a50e0e; } .w.caution .lvl { background: #fef7e0; color: #8a5a00; } .w.info .lvl { background: #e8f0fe; color: #174ea6; }
+.prac li { padding: 3px 0; font-size: 14px; } .prac li.sel { background: #e8f0fe; }
+.ficha footer { margin-top: 14px; font-size: 12px; color: var(--mut); }
+.foot { padding: 10px 14px; font-size: 12px; color: var(--mut); border-top: 1px solid var(--line); background: #fff; }
+
+/* AR sobre el libro */
+.ar-wrap { position: fixed; inset: 0; background: #000; }
+.ar-ui { position: fixed; left: 0; right: 0; top: 0; z-index: 10; display: flex; gap: 6px; padding: 8px; flex-wrap: wrap; }
+.ar-ui select, .ar-ui a, .ar-ui button { font-size: 13px; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 42vh; overflow: auto; z-index: 10; background: #fff;
+  border-radius: 14px 14px 0 0; padding: 12px 14px 20px; box-shadow: 0 -4px 20px rgba(0,0,0,.25); }
+.sheet .close { float: right; }
+.start { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; gap: 12px; padding: 24px;
+  background: rgba(255,255,255,.96); text-align: center; }
+.start img { width: 160px; margin: 0 auto; border: 1px solid var(--line); }
+
+.ficha .sub { color: var(--mut); font-size: 13px; margin: 4px 0 0; }
+
+/* restricción .xdc (placas FPGA) */
+.ficha pre.xdc { margin: 4px 0 6px; padding: 8px; background: #f4f4f6; border-radius: 6px; overflow-x: auto; font-size: 12px; white-space: pre; }
+.ficha button.copy { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid #ccc; background: #fff; cursor: pointer; }

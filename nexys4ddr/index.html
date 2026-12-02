@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nexys 4 DDR (Nexys A7-100T) · Pinout 3D/AR</title>
+<link rel="stylesheet" href="css/estilo.css">
+<script type="module" src="../vendor/model-viewer/model-viewer.min.js"></script>
+</head>
+<body>
+<header class="top">
+  <h1>Nexys 4 DDR <small>= Nexys A7-100T · Pmod y periféricos · 125 puntos · pinout 3D</small></h1>
+  <nav>
+    <button id="btn-2d" aria-pressed="false">Vista 2D</button>
+    <a class="btn" href="libro.html">AR sobre el libro</a>
+  </nav>
+</header>
+
+<main>
+  <div class="stage">
+    <model-viewer id="mv" src="modelo/nexys4ddr.glb" alt="Modelo 3D de la placa Nexys 4 DDR"
+      camera-controls touch-action="pan-y" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto"
+      camera-orbit="0deg 18deg auto" field-of-view="30deg" interaction-prompt="none" shadow-intensity="0.6"
+      exposure="1.1" environment-image="neutral">
+      <button slot="ar-button" class="ar-btn">Ver en AR (sobre la mesa)</button>
+      <div class="progress" slot="progress-bar"></div>
+    </model-viewer>
+    <div id="view2d" class="view2d" hidden></div>
+    <p class="tip">Toque un pin o su etiqueta. Arrastre para girar; pellizque para acercar.</p>
+  </div>
+
+  <aside class="panel">
+    <div id="controls" class="controls"></div>
+    <div class="legend" id="legend"></div>
+    <div id="plist"></div>
+    <article id="ficha" class="ficha" aria-live="polite"><p class="empty">Seleccione un pin para ver su ficha.</p></article>
+  </aside>
+</main>
+
+<footer class="foot">
+  Datos: Nexys-4-DDR-Master.xdc, manual de referencia rev. C y esquemático (Digilent); archivo de patas xc7a100tcsg324 y hoja de datos DS181 (AMD).
+  Modelo 3D a partir del modelo STEP y del plano DXF de Digilent. <span id="ver"></span>
+</footer>
+
+<script type="module">
+import { loadData, fichaHTML, buildControls, legendHTML, pinState, render2D, practiceListHTML } from './js/pinout.js';
+
+const ctx = await loadData({ data: 'data/nexys4ddr.json', anchors: 'modelo/anclajes_nexys.json' });
+ctx.layout2d = 'anchors'; ctx.boardColor = '#0b5a32';
+const { data, anchors, pins, state } = ctx;
+const PAD = anchors[0].node.length - 4;   // PIN_001 -> 3 cifras
+const LEAD = n => `LEAD_${String(n).padStart(PAD, '0')}`;
+const mv = document.getElementById('mv');
+const view2d = document.getElementById('view2d');
+const ficha = document.getElementById('ficha');
+document.getElementById('legend').innerHTML = legendHTML(data);
+document.getElementById('ver').textContent = `Generado: ${data.generated}.`;
+
+// etiquetas (hotspots) en el hombro de cada pata
+anchors.forEach(a => {
+  const p = pins[a.pin];
+  const b = document.createElement('button');
+  b.className = 'hs'; b.slot = `hotspot-${a.pin}`;
+  b.dataset.position = a.position_m.map(v => v + 'm').join(' ');
+  b.dataset.normal = `${a.normal[0] * 0.5} 1 ${a.normal[2] * 0.5}`;   // hacia arriba y afuera: visible desde la vista superior
+  b.dataset.side = a.normal[2] < 0 ? 'top' : a.normal[2] > 0 ? 'bottom' : a.normal[0] < 0 ? 'left' : 'right';
+  b.dataset.visibilityAttribute = 'visible';
+  b.dataset.pin = a.pin;
+  b.setAttribute('aria-label', `${p.connector.id}-${p.connector.position} ${p.silkscreen} ${p.primary_name}`);
+  b.innerHTML = `<span class="lbl">${p.silkscreen}</span>`;
+  b.onclick = ev => { ev.stopPropagation(); select(a.pin); };
+  mv.appendChild(b);
+});
+
+function select(n) {
+  state.selected = n;
+  ficha.innerHTML = fichaHTML(pins[n], state, data);
+  refresh(false);
+  if (window.matchMedia('(max-width: 800px)').matches) ficha.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function refresh(redrawFicha = true) {
+  // colores de patas y etiquetas
+  data.pins.forEach(p => {
+    const { match, color } = pinState(p, state);
+    const hs = mv.querySelector(`.hs[data-pin="${p.package_pin}"]`);
+    if (hs) { hs.style.setProperty('--c', color); hs.classList.toggle('dim', !match); hs.classList.toggle('sel', state.selected === p.package_pin); }
+    const m = mv.model?.getMaterialByName(LEAD(p.package_pin));
+    if (m) {
+      m.pbrMetallicRoughness.setBaseColorFactor(color);
+      m.setEmissiveFactor(state.selected === p.package_pin ? [0.35, 0.35, 0.35] : [0, 0, 0]);
+    }
+  });
+  if (!view2d.hidden) render2D(view2d, ctx, select);
+  document.getElementById('plist').innerHTML = practiceListHTML(ctx);
+  document.querySelectorAll('#plist [data-pin]').forEach(b => b.onclick = () => select(+b.dataset.pin));
+  if (redrawFicha && state.selected) ficha.innerHTML = fichaHTML(pins[state.selected], state, data);
+}
+
+buildControls(document.getElementById('controls'), ctx, () => refresh(true));
+
+mv.addEventListener('load', () => {
+  data.pins.forEach(p => {
+    const m = mv.model.getMaterialByName(LEAD(p.package_pin));
+    m?.pbrMetallicRoughness.setMetallicFactor(0.15);
+    m?.pbrMetallicRoughness.setRoughnessFactor(0.5);
+  });
+  refresh(false);
+  document.body.dataset.ready = '3d';
+});
+mv.addEventListener('click', ev => {
+  const mat = mv.materialFromPoint(ev.clientX, ev.clientY);
+  if (mat && /^LEAD_\d+$/.test(mat.name)) select(+mat.name.slice(5));
+});
+
+// vista 2D: botón y respaldo automático si no hay WebGL o falla el modelo
+const btn2d = document.getElementById('btn-2d');
+function show2D(on) {
+  view2d.hidden = !on; mv.hidden = on;
+  btn2d.setAttribute('aria-pressed', on); btn2d.textContent = on ? 'Vista 3D' : 'Vista 2D';
+  if (on) render2D(view2d, ctx, select);
+}
+btn2d.onclick = () => show2D(view2d.hidden);
+const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+if (!gl) { show2D(true); btn2d.disabled = true; }
+mv.addEventListener('error', () => show2D(true));
+const q = new URLSearchParams(location.search);
+if (q.get('pin')) select(+q.get('pin'));
+if (q.get('vista') === '2d') show2D(true);
+</script>
+</body>
+</html>

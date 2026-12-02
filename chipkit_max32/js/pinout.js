@@ -24,14 +24,18 @@ const GROUP_CAT = {
   'UART3': 'serial', 'UART6': 'serial', 'I2C1': 'serial', 'I2C2': 'serial', 'I2C3': 'serial', 'I2C4': 'serial', 'I2C5': 'serial',
   'SPI1': 'serial', 'SPI2': 'serial', 'SPI3': 'serial', 'SPI4': 'serial', 'CAN1': 'serial', 'CAN2': 'serial', 'USB': 'serial',
   'Output Compare/PWM': 'pwm_timer', 'Comparadores/VREF': 'analog', 'PMP': 'other', 'Trace': 'reset_prog', 'ICSP': 'reset_prog',
-  'Reset': 'reset_prog', 'chipKIT (MPIDE)': 'gpio'
+  'Reset': 'reset_prog', 'chipKIT (MPIDE)': 'gpio',
+  'Interruptores': 'gpio', 'LEDs': 'gpio', 'Botones': 'gpio', 'LED RGB': 'pwm_timer', 'Display 7 segmentos': 'gpio', 'UART (USB)': 'serial',
+  'Pmod JA': 'gpio', 'Pmod JB': 'gpio', 'Pmod JC': 'gpio', 'Pmod JD': 'gpio', 'Pmod JXADC': 'analog', 'XADC (analógico)': 'analog',
+  'Entrada de reloj (MRCC/SRCC)': 'oscillator'
 };
-const FILTER_ORDER = ['chipKIT (MPIDE)', 'Alimentación', 'ADC', 'ADC1', 'ADC2', 'DAC', 'Comparadores/DAC/VREF', 'Táctil', 'EUSART1', 'EUSART2',
+const FILTER_ORDER = ['Interruptores', 'LEDs', 'Botones', 'LED RGB', 'Display 7 segmentos', 'UART (USB)', 'Pmod JA', 'Pmod JB', 'Pmod JC', 'Pmod JD', 'Pmod JXADC',
+  'XADC (analógico)', 'Entrada de reloj (MRCC/SRCC)', 'chipKIT (MPIDE)', 'Alimentación', 'ADC', 'ADC1', 'ADC2', 'DAC', 'Comparadores/DAC/VREF', 'Táctil', 'EUSART1', 'EUSART2',
   'UART0', 'UART1', 'UART2', 'UART3', 'UART4', 'UART5', 'UART6', 'USART1', 'USART2', 'USART3', 'USART6', 'MSSP', 'MSSP1', 'MSSP2', 'SPI', 'SPI1', 'SPI2', 'SPI3', 'SPI4', 'I2C', 'I2C1', 'I2C2', 'I2C3', 'I2C4', 'I2C5', 'I2S', 'SD/SDIO', 'ECAN', 'CAN', 'CAN1', 'CAN2', 'USB OTG', 'USB', 'Ethernet', 'CCP/PWM', 'Output Compare/PWM', 'Timers', 'Interrupciones',
   'Oscilador', 'Reloj', 'RTC', 'ICSP/Reset', 'ICSP', 'Reset', 'JTAG', 'JTAG/SWD', 'Trace', 'Reset/Arranque', 'PMP', 'Flash interna', 'Otros'];
 export const filtersOf = data => {
   const present = new Set(data.pins.flatMap(p => p.functions.map(f => normGroup(f.filter_group))));
-  return [...FILTER_ORDER.filter(f => present.has(f)), ...[...present].filter(f => !FILTER_ORDER.includes(f) && f !== 'E/S digital')];
+  return [...FILTER_ORDER.filter(f => present.has(f)), ...[...present].filter(f => !FILTER_ORDER.includes(f) && f !== 'E/S digital' && f !== 'Pata de la FPGA')];
 };
 const DIR = { io: 'E/S', in: 'Entrada', out: 'Salida', power: 'Alimentación' };
 const LEVEL = { critical: 'Crítico', caution: 'Atención', info: 'Info' };
@@ -80,8 +84,10 @@ function resetText(pin, cfg) {
 function srcList(pin) {
   const pages = {};
   pin.sources.forEach(s => { (pages[s.ref] ||= new Set()).add(s.page); });
-  return Object.entries(pages).map(([k, v]) => k === 'DFP-EDC' ? 'pack PIC18F-K_DFP (EDC)' : `${k} pág. ${[...v].join(', ')}`).join(' · ');
+  return Object.entries(pages).map(([k, v]) => { const pg = [...v].filter(x => x); return k === 'DFP-EDC' ? 'pack PIC18F-K_DFP (EDC)' : pg.length ? `${k} pág. ${pg.join(', ')}` : k; }).join(' · ');
 }
+
+export const xdcLine = pin => `set_property -dict { PACKAGE_PIN ${pin.fpga_ball}   IOSTANDARD ${pin.electrical?.io_standard || 'LVCMOS33'} } [get_ports { ${pin.primary_name} }];`;
 
 export function fichaHTML(pin, st, data) {
   const cfg = st.config;
@@ -104,7 +110,7 @@ export function fichaHTML(pin, st, data) {
     e.io_structure === 'FT' ? 'tolerante a 5 V en modo digital (FT)' : '',
     e.io_structure === 'TTa' ? 'NO tolera 5 V: máx. 3,3 V (TTa, va directo al ADC/DAC)' : '',
     e.io_structure === 'protegido' ? 'el chip no tolera 5 V; la placa lo protege (resistencia en serie y diodo)' : '',
-    e.io_structure === 'no_5V' ? 'NO tolera 5 V y no tiene protección en la placa: máx. 3,6 V' : '',
+    e.io_structure === 'no_5V' ? 'NO tolera 5 V' : '',
     e.recommended_note ? esc(e.recommended_note) : e.iio_recommended_mA ? `recomendado ±${e.iio_recommended_mA} mA por pin${e.iio_relaxed_mA ? ` (±${e.iio_relaxed_mA} mA con niveles relajados)` : ''}` : '',
     e.iio_max_abs_mA && !e.recommended_note ? `máximo absoluto ${e.iio_max_abs_mA} mA` : '',
     e.io_structure && e.note ? esc(e.note) : '',
@@ -120,12 +126,17 @@ export function fichaHTML(pin, st, data) {
     : pin.status === 'datasheet_consistent' ? (data.status_text || 'Coherente con las fuentes oficiales citadas; verificación física pendiente')
     : 'Pendiente de revisión';
   const isBoard = pin.connector && pin.connector.id !== 'PDIP40';
-  const title = isBoard ? `${esc(pin.connector.id)}-${pin.connector.position} · «${esc(pin.silkscreen)}» · ${esc(pin.primary_name)}` : `Pin ${pin.package_pin} · ${esc(pin.primary_name)}`;
-  const sub = isBoard ? `<p class="sub">${pin.chipkit_pin != null ? `<b>Pin ${pin.chipkit_pin}</b> en MPIDE · ` : ''}Cabezal ${esc(pin.connector.id)}, posición ${pin.connector.position}${pin.module_pin ? ` · pin ${pin.module_pin} ${esc(data.device.module_pin_label || 'del módulo')}` : ''}${pin.net ? ` · red ${esc(pin.net)}` : ''}</p>` : '';
+  const ctype = ((data.connectors || []).find(c => c.id === pin.connector?.id) || {}).type || '';
+  const periph = /periférico/.test(ctype);
+  const title = !isBoard ? `Pin ${pin.package_pin} · ${esc(pin.primary_name)}` : periph ? `«${esc(pin.silkscreen)}» · ${esc(pin.primary_name)}`
+    : `${esc(pin.connector.id)}-${pin.connector.position} · «${esc(pin.silkscreen)}» · ${esc(pin.primary_name)}`;
+  const sub = isBoard ? `<p class="sub">${pin.chipkit_pin != null ? `<b>Pin ${pin.chipkit_pin}</b> en MPIDE · ` : ''}${periph ? `Grupo ${esc(pin.connector.id)}` : `${/pmod/.test(ctype) ? 'Conector Pmod' : 'Cabezal'} ${esc(pin.connector.id)}, posición ${pin.connector.position}`}${pin.module_pin ? ` · pin ${pin.module_pin} ${esc(data.device.module_pin_label || 'del módulo')}` : ''}${pin.fpga_ball ? ` · <b>pata ${esc(pin.fpga_ball)}</b> de la FPGA, banco ${esc(pin.electrical?.bank ?? '—')}` : ''}${pin.net ? ` · red ${esc(pin.net)}` : ''}</p>` : '';
   return `<header><h2>${title}</h2>
     <span class="cat" style="--c:${COLORS[pin.color_category]}">${CAT_LABEL[pin.color_category]}</span></header>${sub}
     <section><h3>Funciones</h3><ul class="fns">${fx}</ul></section>
-    <section><h3>Estado al reset</h3><p>${esc(resetText(pin, cfg))}</p></section>
+    ${pin.fpga_ball ? `<section><h3>Restricción (.xdc)</h3><pre class="xdc"><code>${esc(xdcLine(pin))}</code></pre>
+      <button class="copy" type="button" data-copy="${esc(xdcLine(pin))}" onclick="navigator.clipboard?.writeText(this.dataset.copy).then(() => { this.textContent = 'Copiado'; setTimeout(() => this.textContent = 'Copiar línea', 1500); })">Copiar línea</button></section>` : ''}
+    ${pin.fpga_ball && !(pin.reset_state && pin.reset_state.mode) ? '' : `<section><h3>Estado al reset</h3><p>${esc(resetText(pin, cfg))}</p></section>`}
     <section><h3>Límites</h3><p>${lim}</p></section>
     <section><h3>Advertencias</h3><ul class="warns">${warns || '<li>—</li>'}</ul></section>
     <section><h3>En el libro</h3><ul class="prac">${prac}</ul></section>
@@ -232,7 +243,7 @@ function render2DAnchors(svgHost, ctx, onSelect) {
   const x0 = Math.min(...xs) - 14, x1 = Math.max(...xs) + 14, z0 = Math.min(...zs) - 16, z1 = Math.max(...zs) + 16;
   const k = 9, W = (x1 - x0) * k, H = (z1 - z0) * k, X = x => (x * 1000 - x0) * k, Y = z => (z * 1000 - z0) * k;
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagrama de ${esc(data.device.name)}, vista superior" style="max-height:none;width:100%;height:auto">
-    <rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="14" fill="#b2182b" opacity=".9"/>
+    <rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="14" fill="${ctx.boardColor || '#b2182b'}" opacity=".9"/>
     <text x="${W / 2}" y="${H / 2}" fill="#fff" font-size="22" text-anchor="middle" opacity=".8">${esc(data.device.name)} · vista superior</text>`;
   anchors.forEach(a => {
     const p = pins[a.pin], n = a.pin, x = X(a.position_m[0]), y = Y(a.position_m[2]), [nx, , nz] = a.normal;

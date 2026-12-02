@@ -31,12 +31,14 @@ El visor del PIC18F45K22 se retiró del sitio (las prácticas usan el PIC18F46K8
 - `esp32_devkitc_v4/` — placa ESP32-DevKitC V4 de Espressif.
 - `stm32f407g_disc1/` — placa STM32F407G-DISC1 (MB997D), cabezales P1 y P2.
 - `chipkit_max32/` — placa chipKIT Max32 Rev E (Digilent).
+- `nexys4ddr/` — placa Nexys 4 DDR / Nexys A7-100T (Digilent): Pmod y periféricos, con la línea .xdc de cada pata.
 
 ## Marcador de cada plataforma
-`python3 herramientas/generar_marcador.py <URL>/<carpeta>/ <carpeta>/marcador --chip=<NOMBRE> --slug=<carpeta> --tipo=<dip40|devkitc_v4|disc1|max32>`
+`python3 herramientas/generar_marcador.py <URL>/<carpeta>/ <carpeta>/marcador --chip=<NOMBRE> --slug=<carpeta> --tipo=<dip40|devkitc_v4|disc1|max32|nexys>`
 genera el PNG/PDF y un JSON con la posición de la figura (lo usa `libro.html`). Después recompile el `.mind`.
 
 ## pinout.js compartido
 Cada carpeta lleva una copia idéntica de `js/pinout.js`; al cambiarlo, copie el mismo archivo a todas las plataformas.
 Los materiales de las patas se llaman `LEAD_` + número con tantas cifras como el anclaje (`PIN_01` → 2, `PIN_001` → 3).
 Las etiquetas de los pines usan `data-side` = left/right/top/bottom según la normal del anclaje; la Max32 usa la vista 2D por anclajes (`ctx.layout2d = 'anchors'`).
+El tipo `nexys` usa la figura renderizada `herramientas/figuras/nexys4ddr_superior.png` (y su .json con las medidas).
