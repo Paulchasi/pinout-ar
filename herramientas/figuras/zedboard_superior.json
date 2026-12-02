@@ -1,0 +1,12 @@
+{
+ "x_mm": [
+  -81.0,
+  81.0
+ ],
+ "z_mm": [
+  -71.0,
+  68.0
+ ],
+ "px_per_mm": 8,
+ "note": "Vista superior del modelo zedboard.glb (origen = centro de la placa); renderizada en proyección ortográfica desde el GLB (que se genera con el DXF de Digilent)."
+}

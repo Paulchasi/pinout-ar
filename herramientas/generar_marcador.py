@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw, ImageFont
 URL, OUT = sys.argv[1], pathlib.Path(sys.argv[2])
 CHIP = next((a.split("=",1)[1] for a in sys.argv if a.startswith("--chip=")), "PIC18F46K80")
 SLUG = next((a.split("=",1)[1] for a in sys.argv if a.startswith("--slug=")), CHIP.lower())
-TIPO = next((a.split("=",1)[1] for a in sys.argv if a.startswith("--tipo=")), "dip40")   # dip40 | devkitc_v4 | disc1 | max32
+TIPO = next((a.split("=",1)[1] for a in sys.argv if a.startswith("--tipo=")), "dip40")   # dip40 | devkitc_v4 | disc1 | max32 | nexys | zedboard
 import json
 DRAFT = "--borrador" in sys.argv
 OUT.mkdir(parents=True, exist_ok=True)
@@ -156,6 +156,20 @@ elif TIPO == 'max32':
     d.text((X(3.3), Y(1.25)), "J3 · J14 · J4 arriba", font=font(16), fill=(255, 230, 230), anchor="mm")
     FIG = {"center_uv": [((bx0 + bw / 2) / S) - 0.5, 0.5 - ((by0 + bh / 2) / S)], "units_per_m": (k * 1000) / S}
 
+elif TIPO in ('nexys', 'zedboard'):
+    # ---- figura de la placa: vista superior renderizada desde el modelo (herramientas/figuras/<placa>_superior.*)
+    FIGN, NOMBRE = {'nexys': ('nexys4ddr', 'Nexys 4 DDR / Nexys A7-100T'), 'zedboard': ('zedboard', 'ZedBoard (Zynq-7000)')}[TIPO]
+    fdir = pathlib.Path(__file__).resolve().parent / "figuras"
+    meta = json.load(open(fdir / f"{FIGN}_superior.json")); fig = Image.open(fdir / f"{FIGN}_superior.png").convert("RGB")
+    (mx0, mx1), (mz0, mz1) = meta["x_mm"], meta["z_mm"]
+    H_PX = 440; k = H_PX / (mz1 - mz0); W_PX = round((mx1 - mx0) * k)
+    fig = fig.resize((W_PX, H_PX), Image.LANCZOS)
+    fx0, fy0 = 930 - W_PX, 500
+    img.paste(fig, (fx0, fy0)); d.rectangle([fx0, fy0, fx0 + W_PX, fy0 + H_PX], outline=(40, 40, 40), width=3)
+    d.text((70, 880), NOMBRE, font=font(22, True), fill="black")
+    cxp, czp = fx0 + (0 - mx0) * k, fy0 + (0 - mz0) * k          # origen del modelo (centro de la placa)
+    FIG = {"center_uv": [cxp / S - 0.5, 0.5 - czp / S], "units_per_m": (k * 1000) / S}
+
 else:
     # ---- figura de la placa ESP32-DevKitC V4 (vista superior, antena arriba), a escala de su plano
     LEN_MM, W_MM, ANT_OVER, ANT_W, ROW, P0, PITCH = 48.26, 27.94, 6.04, 18.0, 25.40, 1.295, 2.54
@@ -184,7 +198,7 @@ else:
     FIG = {"center_uv": [((bx0 + bw / 2) / S) - 0.5, 0.5 - ((by0 + bh / 2) / S)], "units_per_m": (k * 1000) / S}
 
 # ---- textos de guia (zona inferior izquierda; en la Max32, a la derecha del QR)
-TX, TY = (520, 90) if TIPO == 'max32' else (70, 500)
+TX, TY = (520, 90) if TIPO in ('max32', 'nexys', 'zedboard') else (70, 500)
 d.text((TX, TY), "Pinout 3D / AR", font=font(40, True), fill="black")
 d.text((TX, TY + 56), "1. Escanee el QR.", font=font(26), fill="black")
 d.text((TX, TY + 96), "2. Toque «AR sobre el libro»", font=font(26), fill="black")
@@ -194,9 +208,10 @@ d.text((TX, TY + 222), "programable · UPS", font=font(24), fill=(60, 60, 60))
 # patron de referencia (bloques irregulares) para mas puntos caracteristicos
 import random
 random.seed(45)
-for k in range(36 if TIPO != 'max32' else 0):
+for k in range(0 if TIPO == 'max32' else 36):
     x = 70 + (k % 9) * 44 + random.randint(0, 8)
-    y = 790 + (k // 9) * 36 + random.randint(0, 6)
+    y = (790 if TIPO not in ('nexys', 'zedboard') else 520 + (k // 9) * 50 - (k // 9) * 36) + (k // 9) * 36 + random.randint(0, 6)
+    if TIPO in ('nexys', 'zedboard') and x > 400: continue
     if random.random() < 0.55:
         d.rectangle([x, y, x + random.randint(14, 34), y + random.randint(10, 26)], fill="black")
 if DRAFT:

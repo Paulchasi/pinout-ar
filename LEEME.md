@@ -32,13 +32,14 @@ El visor del PIC18F45K22 se retiró del sitio (las prácticas usan el PIC18F46K8
 - `stm32f407g_disc1/` — placa STM32F407G-DISC1 (MB997D), cabezales P1 y P2.
 - `chipkit_max32/` — placa chipKIT Max32 Rev E (Digilent).
 - `nexys4ddr/` — placa Nexys 4 DDR / Nexys A7-100T (Digilent): Pmod y periféricos, con la línea .xdc de cada pata.
+- `zedboard/` — placa ZedBoard Rev D (Zynq-7000 XC7Z020): Pmod JA–JE, interruptores, LEDs, botones, OLED y reloj; línea .xdc de las patas de la PL (JE va al PS por MIO y no lleva línea .xdc).
 
 ## Marcador de cada plataforma
-`python3 herramientas/generar_marcador.py <URL>/<carpeta>/ <carpeta>/marcador --chip=<NOMBRE> --slug=<carpeta> --tipo=<dip40|devkitc_v4|disc1|max32|nexys>`
+`python3 herramientas/generar_marcador.py <URL>/<carpeta>/ <carpeta>/marcador --chip=<NOMBRE> --slug=<carpeta> --tipo=<dip40|devkitc_v4|disc1|max32|nexys|zedboard>`
 genera el PNG/PDF y un JSON con la posición de la figura (lo usa `libro.html`). Después recompile el `.mind`.
 
 ## pinout.js compartido
 Cada carpeta lleva una copia idéntica de `js/pinout.js`; al cambiarlo, copie el mismo archivo a todas las plataformas.
 Los materiales de las patas se llaman `LEAD_` + número con tantas cifras como el anclaje (`PIN_01` → 2, `PIN_001` → 3).
 Las etiquetas de los pines usan `data-side` = left/right/top/bottom según la normal del anclaje; la Max32 usa la vista 2D por anclajes (`ctx.layout2d = 'anchors'`).
-El tipo `nexys` usa la figura renderizada `herramientas/figuras/nexys4ddr_superior.png` (y su .json con las medidas).
+Los tipos `nexys` y `zedboard` usan la figura renderizada `herramientas/figuras/<placa>_superior.png` (y su .json con las medidas). La de la ZedBoard es una vista ortográfica del GLB a 8 px/mm (x −81…81 mm, z −71…68 mm).

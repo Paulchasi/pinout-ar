@@ -27,9 +27,9 @@ const GROUP_CAT = {
   'Reset': 'reset_prog', 'chipKIT (MPIDE)': 'gpio',
   'Interruptores': 'gpio', 'LEDs': 'gpio', 'Botones': 'gpio', 'LED RGB': 'pwm_timer', 'Display 7 segmentos': 'gpio', 'UART (USB)': 'serial',
   'Pmod JA': 'gpio', 'Pmod JB': 'gpio', 'Pmod JC': 'gpio', 'Pmod JD': 'gpio', 'Pmod JXADC': 'analog', 'XADC (analógico)': 'analog',
-  'Entrada de reloj (MRCC/SRCC)': 'oscillator'
+  'Entrada de reloj (MRCC/SRCC)': 'oscillator', 'Pmod JE': 'gpio', 'PS (MIO)': 'serial', 'OLED': 'serial'
 };
-const FILTER_ORDER = ['Interruptores', 'LEDs', 'Botones', 'LED RGB', 'Display 7 segmentos', 'UART (USB)', 'Pmod JA', 'Pmod JB', 'Pmod JC', 'Pmod JD', 'Pmod JXADC',
+const FILTER_ORDER = ['Interruptores', 'LEDs', 'Botones', 'LED RGB', 'Display 7 segmentos', 'UART (USB)', 'OLED', 'Pmod JA', 'Pmod JB', 'Pmod JC', 'Pmod JD', 'Pmod JE', 'PS (MIO)', 'Pmod JXADC',
   'XADC (analógico)', 'Entrada de reloj (MRCC/SRCC)', 'chipKIT (MPIDE)', 'Alimentación', 'ADC', 'ADC1', 'ADC2', 'DAC', 'Comparadores/DAC/VREF', 'Táctil', 'EUSART1', 'EUSART2',
   'UART0', 'UART1', 'UART2', 'UART3', 'UART4', 'UART5', 'UART6', 'USART1', 'USART2', 'USART3', 'USART6', 'MSSP', 'MSSP1', 'MSSP2', 'SPI', 'SPI1', 'SPI2', 'SPI3', 'SPI4', 'I2C', 'I2C1', 'I2C2', 'I2C3', 'I2C4', 'I2C5', 'I2S', 'SD/SDIO', 'ECAN', 'CAN', 'CAN1', 'CAN2', 'USB OTG', 'USB', 'Ethernet', 'CCP/PWM', 'Output Compare/PWM', 'Timers', 'Interrupciones',
   'Oscilador', 'Reloj', 'RTC', 'ICSP/Reset', 'ICSP', 'Reset', 'JTAG', 'JTAG/SWD', 'Trace', 'Reset/Arranque', 'PMP', 'Flash interna', 'Otros'];
@@ -130,11 +130,11 @@ export function fichaHTML(pin, st, data) {
   const periph = /periférico/.test(ctype);
   const title = !isBoard ? `Pin ${pin.package_pin} · ${esc(pin.primary_name)}` : periph ? `«${esc(pin.silkscreen)}» · ${esc(pin.primary_name)}`
     : `${esc(pin.connector.id)}-${pin.connector.position} · «${esc(pin.silkscreen)}» · ${esc(pin.primary_name)}`;
-  const sub = isBoard ? `<p class="sub">${pin.chipkit_pin != null ? `<b>Pin ${pin.chipkit_pin}</b> en MPIDE · ` : ''}${periph ? `Grupo ${esc(pin.connector.id)}` : `${/pmod/.test(ctype) ? 'Conector Pmod' : 'Cabezal'} ${esc(pin.connector.id)}, posición ${pin.connector.position}`}${pin.module_pin ? ` · pin ${pin.module_pin} ${esc(data.device.module_pin_label || 'del módulo')}` : ''}${pin.fpga_ball ? ` · <b>pata ${esc(pin.fpga_ball)}</b> de la FPGA, banco ${esc(pin.electrical?.bank ?? '—')}` : ''}${pin.net ? ` · red ${esc(pin.net)}` : ''}</p>` : '';
+  const sub = isBoard ? `<p class="sub">${pin.chipkit_pin != null ? `<b>Pin ${pin.chipkit_pin}</b> en MPIDE · ` : ''}${periph ? `Grupo ${esc(pin.connector.id)}` : `${/pmod/.test(ctype) ? 'Conector Pmod' : 'Cabezal'} ${esc(pin.connector.id)}, posición ${pin.connector.position}`}${pin.module_pin ? ` · pin ${pin.module_pin} ${esc(data.device.module_pin_label || 'del módulo')}` : ''}${pin.fpga_ball ? ` · <b>pata ${esc(pin.fpga_ball)}</b> ${esc(data.device.module_pin_label || 'de la FPGA')}, banco ${esc(pin.electrical?.bank ?? '—')}` : ''}${pin.net ? ` · red ${esc(pin.net)}` : ''}</p>` : '';
   return `<header><h2>${title}</h2>
     <span class="cat" style="--c:${COLORS[pin.color_category]}">${CAT_LABEL[pin.color_category]}</span></header>${sub}
     <section><h3>Funciones</h3><ul class="fns">${fx}</ul></section>
-    ${pin.fpga_ball ? `<section><h3>Restricción (.xdc)</h3><pre class="xdc"><code>${esc(xdcLine(pin))}</code></pre>
+    ${pin.fpga_ball && pin.xdc !== false ? `<section><h3>Restricción (.xdc)</h3><pre class="xdc"><code>${esc(xdcLine(pin))}</code></pre>
       <button class="copy" type="button" data-copy="${esc(xdcLine(pin))}" onclick="navigator.clipboard?.writeText(this.dataset.copy).then(() => { this.textContent = 'Copiado'; setTimeout(() => this.textContent = 'Copiar línea', 1500); })">Copiar línea</button></section>` : ''}
     ${pin.fpga_ball && !(pin.reset_state && pin.reset_state.mode) ? '' : `<section><h3>Estado al reset</h3><p>${esc(resetText(pin, cfg))}</p></section>`}
     <section><h3>Límites</h3><p>${lim}</p></section>
